@@ -21,6 +21,6 @@ O Lote 01 produziu o índice e a matriz. Lotes 02–03 implementaram contratos e
 
 A abordagem de Media/DRM usa conteúdo sintético ou arquivos não protegidos escolhidos pelo operador. AppleGVA, AppleGVACore, HDCP, FairPlay e Widevine são fronteiras de serviços e drivers. PAVP, HuC, VAME, CSME e HECI/MEI pertencem ao contexto de firmware e hardware. A ligação entre esses componentes e serviços no Acer depende de documentação suficiente e evidência de interoperabilidade. [Guia upstream](https://dortania.github.io/OpenCore-Post-Install/universal/drm.html) · [Relato upstream](https://github.com/b00t0x/WhateverXe/issues/48)
 
-## Fase 2
+## Redirecionamento sistêmico
 
-A primeira intervenção ativa aplica reutilização de IOSurfaces em um exportador que gera MP4 H.264 SDR. Limitação de trabalho, backpressure e retomada via nova sessão pertencem ao exportador local. A proposta em WhateverXe-Enhanced reaproveita a ativação existente da correção SurfacePitch e informa a admissão da rota em um recibo versionado. Os demais módulos conservam os limites de propriedade e qualificação da matriz acima. [Intervenções e estados](ACTIVE-FEATURES.md) · [Contratos](INTEGRATION-CONTRACTS.md)
+O exportador local foi retirado do produto. Os resultados históricos da Preview 3 permanecem na tag v1.0.0-preview-3 e em develop/active-graphics-engine. Cada intervenção futura deve executar no caminho do driver que atende os aplicativos normais, sem depender da abertura do Companion. Os diagnósticos são instrumentos de validação e não contam como aprimoramentos. [Critérios](SYSTEM-GRAPHICS.md)

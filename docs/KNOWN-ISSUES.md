@@ -8,6 +8,4 @@
 - A ferramenta registra falhas das próprias sondas. O diagnóstico de watchdog, RCS, BCS, CCS, GGTT, WindowServer e eventos anteriores exige evidência adicional do sistema ou do driver.
 - As medidas de duas rodadas no app ficam na sessão atual. O comparador externo aceita relatórios de rodadas A/B equivalentes.
 
-## Exportação ativa
-
-O exportador de vídeo cobre a primeira faixa de vídeo local SDR. A saída MP4 é somente vídeo. HDR, cor de gama ampla explicitamente marcada, dimensões de origem acima de 4096 px em qualquer eixo e mídia protegida são rejeitados. O limite de 18.000 frames e os timeouts tornam este Preview apropriado a clips curtos. O modo CPU pode ser selecionado se Metal estiver indisponível. A seleção de encode, a eficiência e a fidelidade óptica no painel Acer aguardam qualificação. [Intervenções](ACTIVE-FEATURES.md)
+- Não há nova intervenção sistêmica implementada. A publicação de releases desta branch está desativada.
