@@ -30,15 +30,17 @@ def main():
         paths = sorted(item for item in dist.iterdir() if item.suffix in {".pkg", ".zip", ".sh"})
     for index, path in enumerate(paths):
         identifier = f"SPDXRef-File-{index}"
+        sha256 = hashlib.sha256()
+        sha1 = hashlib.sha1(usedforsecurity=False)
         with path.open("rb") as stream:
-            sha256 = hashlib.file_digest(stream, "sha256").hexdigest()
-            stream.seek(0)
-            sha1 = hashlib.file_digest(stream, "sha1").hexdigest()
+            for chunk in iter(lambda: stream.read(128 * 1024), b""):
+                sha256.update(chunk)
+                sha1.update(chunk)
         files.append({
             "SPDXID": identifier,
             "fileName": f"./{path.as_posix() if options.source else path.name}",
-            "checksums": [{"algorithm": "SHA256", "checksumValue": sha256},
-                          {"algorithm": "SHA1", "checksumValue": sha1}],
+            "checksums": [{"algorithm": "SHA256", "checksumValue": sha256.hexdigest()},
+                          {"algorithm": "SHA1", "checksumValue": sha1.hexdigest()}],
             "copyrightText": "NOASSERTION",
         })
         relationships.append({"spdxElementId": "SPDXRef-DOCUMENT",

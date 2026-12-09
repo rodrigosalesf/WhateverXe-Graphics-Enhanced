@@ -1,6 +1,6 @@
 # Instalação do Preview
 
-Em macOS Intel com Xcode, Python 3.11+ e Git, execute `xcrun swift test --arch x86_64` e `scripts/assemble-release.sh`. O workflow **Preview macOS** usa o mesmo script, verifica a estrutura dos PKGs e exercita instalação e remoção em um runner descartável.
+Em macOS Intel com Xcode, Python 3.9+ e Git, execute `xcrun swift test --arch x86_64` e `scripts/assemble-release.sh`. O workflow **Preview macOS** usa o mesmo script, verifica a estrutura dos PKGs e exercita instalação e remoção em um runner descartável.
 
 O script produz `WhateverXe-Graphics-Enhanced-1.0.0.pkg`, `WhateverXe-Graphics-Enhanced-Uninstaller.pkg`, o .app em ZIP, `SHA256SUMS.txt`, `SBOM.json` e os relatórios em `dist/`. Valide os hashes de dentro dessa pasta com `shasum -a 256 -c SHA256SUMS.txt`.
 
