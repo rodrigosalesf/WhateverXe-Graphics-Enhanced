@@ -1,5 +1,41 @@
 # Acervo e decisões técnicas
 
+## Fase 2 – Intervenções ativas
+
+Consulta em 2026-12-09. O desenvolvimento parte da Preview 2 em `f775c6d`. O acervo abaixo preserva o histórico anterior e organiza a aplicação ao pipeline local e à integração do proprietário. As pastas de biblioteca e downloads disponibilizadas nesta execução estavam vazias. A verificação foi dirigida a fontes, builds e evidências pertinentes, sem uma nova revisão linha a linha de cada ramo ou comentário. [Branch de partida](https://github.com/rodrigosalesf/WhateverXe-Graphics-Enhanced/tree/develop/v1.0.0) · [Histórico Enhanced](https://github.com/rodrigosalesf/WhateverXe-Enhanced/branches)
+
+| Documento | Escopo |
+| --- | --- |
+| [Active Graphics Engine](../research/ACTIVE-GRAPHICS-ENGINE.md) | Propriedade, hipóteses e classificação por nível |
+| [Contratos](../research/INTEGRATION-CONTRACTS.md) | API local, ABI de ativação, SurfacePitch e fronteiras da kext |
+| [Issues](../research/UPSTREAM-ISSUES.md) | Estado atual das issues solicitadas e referências ACC |
+| [Apple](../research/APPLE-GRAPHICS-REFERENCES.md) | APIs oficiais, display, dispositivos e instrumentos |
+| [Intel](../research/INTEL-XELP-REFERENCES.md) | Xe-LP, Display13, memória, compilador e mídia |
+| [Linux e Mesa](../research/LINUX-MESA-REFERENCES.md) | Fences, recursos, scheduler e testes IGT |
+| [Mídia](../research/MEDIA-ACCELERATION.md) | H.264, HEVC, demais codecs e interoperabilidade |
+| [Cor](../research/COLOR-INTEGRITY.md) | BT.709, painel 6 bits, dithering e desligamento |
+| [Metal](../research/METAL-COMPILER.md) | Protocolo de validação e compiladores |
+| [Energia](../research/POWER-EFFICIENCY.md) | Evidência térmica, RPS/RPe, RC6 e ForceWake |
+| [Experimentos](../research/FAILED-EXPERIMENTS.md) | Evidência negativa e inconclusiva, rollback |
+| [Qualificação física](../research/HARDWARE-QUALIFICATION.md) | A/B no Acer, testes independentes e requisitos de evidência |
+
+### Versões e branches de referência
+
+| Origem | Data ou ref | Relevância |
+| --- | --- | --- |
+| E1, E2, E3, E4, E5 | Tags 25–29/11/2026, `639971e`, `b0ceed7`, `619b440`, `c24d6d8`, `c59720b` | Ciclo histórico, das validações e temporização do painel às ferramentas de qualificação e diagnóstico. [Releases](https://github.com/rodrigosalesf/WhateverXe-Enhanced/releases) |
+| E5.1, E6, E7 | `a064a12`, `4c03038`, `e1cb056`. O laboratório adicional de SurfacePitch é `92fd1a7` | Admissão e recuperação, visual/memória, Metal, H.264 regular. [Experimentos](../research/FAILED-EXPERIMENTS.md) |
+| CI486 e CI739 | `4c030384eca27280a9d578270c8a8cc67bee64c5` e `8f19810e8137f101ca24c17134bc2acc2b1bd74d` | Previews publicadas. O acervo indica CI486 como referência de recuperação. A qualificação física específica de CI739 está pendente. [CI486](https://github.com/rodrigosalesf/WhateverXe-Enhanced/releases/tag/v0.8.6-enhanced-ci486) · [CI739](https://github.com/rodrigosalesf/WhateverXe-Enhanced/releases/tag/enhanced-ci739-preview) |
+| Enhanced atual | `main` em `bd1e78084d614b59dabb66390b267b23c779ebd0`, `codex/next-release` em `c6a947fe7a203683ed87cc0d86246d526f9725dd` | A branch de integração é base de código e contém SurfacePitch, distinta da build física em uso. [Próxima revisão](https://github.com/rodrigosalesf/WhateverXe-Enhanced/tree/c6a947fe7a203683ed87cc0d86246d526f9725dd) |
+| ACC-17/19/21/24/26 | `28b8203`, `73da2f2`, `2edd0d3`, `bbac0a2`, `4a57ea8` | Recibos de apresentação, CCS0/ForceWake, compatibilidade WebKit, cursor Display13 e captura de memória delimitam novas hipóteses. Consulte os gates de cada branch. [Inventário ACC](../research/UPSTREAM-ISSUES.md) |
+| WhateverXe original e Graphics 0.4.6 | WEX 0.8.7 `9092eb4`, Graphics `85767ab`, TGLCompat `5e3005d` | Fontes independentes sob seus avisos e payloads assinados por OS. PKG, AutoPkg, ABI do Compat e AuxKC são responsabilidades da pilha original. [WhateverXe](https://github.com/b00t0x/WhateverXe/releases) · [Graphics](https://github.com/b00t0x/WhateverXe-Graphics/releases/tag/v0.4.6) · [Proveniência dos payloads](https://github.com/b00t0x/WhateverXe-Graphics/blob/v0.4.6/docs/SOURCES.md) |
+
+### Referências de interoperabilidade
+
+Lilu e WhateverGreen documentam arquitetura de plugins, configuração e compatibilidade. MacKernelSDK é insumo de build, com licenças nos cabeçalhos. NootedRed registra caminhos e limites de GPUs AMD. Os projetos Dortania são referências de distribuição e compatibilidade de metallibs. A referência GitHub especificada para NootedGreen respondeu 404 nesta consulta. O acervo Enhanced compara projetos de outras arquiteturas, com transferibilidade condicionada a GPU, ABI, funções e licença. [Lilu](https://github.com/acidanthera/Lilu) · [WhateverGreen](https://github.com/acidanthera/WhateverGreen) · [MacKernelSDK](https://github.com/acidanthera/MacKernelSDK) · [NootedRed](https://github.com/ChefKissInc/NootedRed) · [MetallibSupportPkg](https://github.com/dortania/MetallibSupportPkg) · [OCLP](https://github.com/dortania/OpenCore-Legacy-Patcher) · [Pesquisa multiarquitetura](https://github.com/rodrigosalesf/WhateverXe-Enhanced/blob/d12c363e7b2fd6cb21546ebeda7183eebabd8824/docs/research/CROSS-ARCHITECTURE-GPU-RESEARCH-2026-12-08.md)
+
+## Histórico da Preview 2
+
 Consulta em 2026-12-09. Referência física solicitada: Acer Aspire A515-57, i5-12450H, Xe-LP `8086:46a3`, 20 GB, N156HGA-EA3 eDP 1080p de 6 bits, Tahoe 26.7.3 `25G342`, Sequoia secundário e Xcode 26.5 `17F42`. A revisão cobriu os pontos de integração e os estudos enumerados abaixo. Uma auditoria integral de todo o histórico, relatórios externos e drivers de referência continua pendente.
 
 | Fonte e versão | Evidência e aplicabilidade | Limite e teste necessário |

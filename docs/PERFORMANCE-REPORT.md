@@ -1,22 +1,28 @@
-# Desempenho e qualificação A/B
+# Comparação diferencial da exportação
 
-Nenhum ganho sistêmico, consumo ou latência do painel foi medido nesta execução. Os tempos do Metal descrevem um compute próprio com um aquecimento e 100 repetições. O host mede duração entre submissão e callback. A GPU fornece start/end de command buffer quando disponíveis. A sonda IOSurface mede escrita CPU da área útil e valida o stride e os bytes.
+Use o mesmo executor, vídeo fonte não protegido, renderer, configuração de energia, brilho e temperatura inicial. No Acer controle também a revisão Enhanced, Graphics 0.4.6, macOS, painel, resolução, processos de fundo e alimentação. Registre a temperatura física em graus separadamente, pois o estado térmico do macOS é categórico.
 
-Use o mesmo Acer, GPU `8086:46a3`, painel N156HGA-EA3 1920×1080, macOS e fonte de energia. Fixe brilho, resolução, taxa de atualização, bateria, temperatura inicial, versões, conteúdo, processos de fundo e tempo de estabilização. Registre CPU, memória, fingerprint do build do driver conhecido, versões e SHA-256 do executor a cada rodada.
-
-| Braço | Pilha | Captura |
+| Braço | Intervenção | Implementação |
 | --- | --- | --- |
-| A | Enhanced CI739 RELEASE e Graphics 0.4.6 | Execute o worker do ZIP extraído, sem instalar o Companion |
-| B | Mesma pilha com o Companion instalado | Execute o mesmo worker do bundle instalado |
+| A | Inativa | Uma IOSurface BGRA solicitada diretamente por frame |
+| B | Ativa | Empréstimo de um pool Core Video de até 16 buffers |
+| C | Pendente | Combinação de intervenções qualificadas quando houver evidência para cada uma |
 
-Execute `tests/hardware/capture.sh A /caminho/wxge-probe pasta-A` e o equivalente B. Obtenha pelo menos três pares quando possível, alternando ordem e registrando condições. Use `python3 tools/compare.py pasta-A pasta-B` para cotejar timings de uma dupla. Registre separadamente falhas, faltas de evidência e intervenções. Repita mídias com material de referência legal e condições fixas em 1080p, 1440p e 4K. Registre as ocorrências de fullscreen e os eventos de suspensão e retomada.
+Na aba **Exportação de vídeo**, selecione o mesmo clip em todas as rodadas, escolha o renderizador e use **Executar A/B**. Alterne a ordem A→B e B→A em pelo menos três pares e exporte o JSON de cada rodada. Pelo terminal, `tests/hardware/capture.sh ab /caminho/wxge-probe clip.mp4 nova-pasta metal` grava os MP4, o relatório e o código de saída. A ordem `ba` é equivalente com B primeiro. Use um clip SDR BT.709 e repita com 1080p e 4K quando couberem nos limites de tempo e dimensões. Registre falhas e tentativas interrompidas junto com os pares válidos.
 
-| Cenário físico | Evidência |
-| --- | --- |
-| Boot, login, desktop, suspensão, retomada e desligamento | Horários, falhas, eventos de tela e comparação óptica do painel |
-| Mission Control, transparências, rolagem e Safari/WebGL | Gravação externa ou contagem comparável de frames, P95/P99 e frames perdidos |
-| H.264, HEVC, vídeo fullscreen e uso prolongado | Primeira falha, intervalos, saídas válidas, hardware/software e frames perdidos |
-| Carga gráfica pesada, temperatura, memória e energia | Duração, pressão de memória, margem térmica e medida energética externa ou do sistema |
-| Gradientes, range e integridade visual | Padrão fixo, captura digital do conteúdo e observação física separada do resultado no painel |
+O relatório guarda ambiente, estados efetivos, SHA-256 de entrada, frames, resolução, comparação dos pixels prévios à compressão, medianas, P95, P99 e desvio padrão do serviço por frame. O serviço inclui aquisição do buffer, espera do pool, renderização e submissão ao writer. O tempo total inclui leitura, inicialização, hash de pixels e finalização. CPU é o tempo acumulado do processo durante o braço. O SHA-256 da entrada é conferido antes e depois do par e calculado fora dos braços. O fluxo verifica os pixels, enquanto o XCTest decodifica a saída e valida o número e a cadência dos frames. IDs de IOSurface observados permitem evidenciar reutilização junto com a política ativa. O contador de alocações diretas cobre apenas as chamadas explícitas do exportador. Cópias internas, pico de memória, energia consumida e seleção do codificador de hardware continuam sem medição.
 
-Dados de runner virtualizado são evidência de build e execução nativa de user-space. A qualificação física requer o painel e GPU descritos. HDMI pode ser registrado à parte.
+O runner Intel executa o consumidor com Core Image em CPU e clip sintético. Qualificação Xe-LP, fluidez do desktop, visibilidade no painel, regressões de fullscreen e energia física seguem no roteiro do Acer. `tools/compare.py` permanece disponível para comparar tempos de sondas legadas. [Roteiro físico](../research/HARDWARE-QUALIFICATION.md)
+
+## Medição no runner Intel
+
+Execução de 9 de dezembro de 2026 no commit `65012cf`, macOS 26.6.1 `25G76`, Core i7-8700B, 14 GiB, Core Image em CPU. Cada braço exportou 60 frames de um clip sintético 96 × 64. Os SHA-256 de pixels antes da codificação coincidiram entre os braços nas duas ordens. Em cada execução A foram registradas 60 alocações diretas. Em cada execução B foram observadas cinco IOSurfaces, 55 reutilizações e zero esperas de pressão do pool. Os dois pares concluíram sem falha.
+
+| Ordem | Braço | Mediana (ms) | P95 (ms) | P99 (ms) | Desvio padrão (ms) | Tempo total (s) |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| A → B | A | 2,87 | 13,79 | 113,17 | 15,15 | 2,09 |
+| A → B | B | 1,50 | 2,42 | 6,99 | 0,82 | 0,40 |
+| B → A | B | 1,53 | 3,51 | 16,60 | 2,12 | 0,67 |
+| B → A | A | 2,32 | 8,02 | 37,35 | 4,80 | 0,36 |
+
+O tempo total variou com a ordem de execução. Esses dois pares demonstram a reutilização e a equivalência dos pixels no fixture do runner. A medição de benefício de tempo no Acer aguarda amostras físicas, controle térmico e análise de variabilidade. [Execução macOS](https://github.com/rodrigosalesf/WhateverXe-Graphics-Enhanced/actions/runs/48365579743) · [Capturas e vídeos](https://github.com/rodrigosalesf/WhateverXe-Graphics-Enhanced/actions/runs/48365579743/artifacts/16313319924)

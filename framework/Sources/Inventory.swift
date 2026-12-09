@@ -179,6 +179,8 @@ struct Inventory {
         referenceMetalDevice = Self.referenceDevice(for: devices)
         let root = IORegistryGetRootEntry(kIOMainPortDefault)
         let abi = root == 0 ? nil : Self.uint32(root, "WhateverXeGraphicsABI")
+        let pitchData = root == 0 ? nil : IORegistryEntryCreateCFProperty(
+            root, SurfacePitchReceipt.key as CFString, kCFAllocatorDefault, 0)?.takeRetainedValue() as? Data
         if root != 0 { IOObjectRelease(root) }
 
         let loaded = wx_copy_loaded_kexts(Self.identifiers as CFArray) as? [String: [String: Any]]
@@ -231,6 +233,12 @@ struct Inventory {
         if let device = referenceMetalDevice { output += Self.capabilities(device) }
         output += Self.codecs.map {
             Reading("Vídeo", "\($0.0) decode anunciado pelo sistema", String(VTIsHardwareDecodeSupported($0.1)))
+        }
+        if let pitchData, let pitch = SurfacePitchReceipt(pitchData) {
+            output += pitch.readings
+        } else {
+            output.append(Reading("Integração", "SurfacePitch no driver",
+                                  pitchData == nil ? "contrato indisponível" : "contrato incompatível"))
         }
         readings = output
     }

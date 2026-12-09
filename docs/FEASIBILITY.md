@@ -20,3 +20,7 @@ A arquitetura usa um núcleo C++ com interface C, framework Swift com ponte Obje
 O Lote 01 produziu o índice e a matriz. Lotes 02–03 implementaram contratos e o núcleo. O Lote 04 encerrou em avaliação de viabilidade com uso de leitura em user-space. Lotes 05–12 produziram sondas e exportação. Lotes 13–15 implementaram SwiftUI, laboratório independente e empacotamento. O Lote 16 contém testes host e os gates nativos e físicos registrados no relatório.
 
 A abordagem de Media/DRM usa conteúdo sintético ou arquivos não protegidos escolhidos pelo operador. AppleGVA, AppleGVACore, HDCP, FairPlay e Widevine são fronteiras de serviços e drivers. PAVP, HuC, VAME, CSME e HECI/MEI pertencem ao contexto de firmware e hardware. A ligação entre esses componentes e serviços no Acer depende de documentação suficiente e evidência de interoperabilidade. [Guia upstream](https://dortania.github.io/OpenCore-Post-Install/universal/drm.html) · [Relato upstream](https://github.com/b00t0x/WhateverXe/issues/48)
+
+## Fase 2
+
+A primeira intervenção ativa aplica reutilização de IOSurfaces em um exportador que gera MP4 H.264 SDR. Limitação de trabalho, backpressure e retomada via nova sessão pertencem ao exportador local. A proposta em WhateverXe-Enhanced reaproveita a ativação existente da correção SurfacePitch e informa a admissão da rota em um recibo versionado. Os demais módulos conservam os limites de propriedade e qualificação da matriz acima. [Intervenções e estados](ACTIVE-FEATURES.md) · [Contratos](INTEGRATION-CONTRACTS.md)

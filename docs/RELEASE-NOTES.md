@@ -1,5 +1,7 @@
-# WhateverXe Graphics Enhanced 1.0.0 Preview
+# WhateverXe Graphics Enhanced 1.0.0 · Preview do motor ativo
 
-App SwiftUI para inventário e diagnósticos sob demanda em macOS Intel. O aplicativo executa sondas locais de Metal, VideoToolbox, IOSurface e cor, registra as falhas das próprias sondas e exporta JSON, CSV e TXT. O perfil Conservador é o padrão. O perfil Experimental verifica a pilha WhateverXe e Graphics 0.4.6 antes de executar cargas de GPU.
+O app SwiftUI exporta MP4 H.264 SDR com Core Image e AVFoundation. O perfil Experimental oferece a reutilização de IOSurfaces de saída mediante um pool limitado. O perfil Original usa alocação por frame. A comparação A/B executa os dois caminhos, produz vídeos utilizáveis e exporta evidências em JSON.
 
-Os downloads incluem o aplicativo em ZIP, o instalador e o desinstalador nativos, os hashes SHA-256 e o SBOM. O build do GitHub aplica assinatura ad hoc ao app e distribui PKGs sem assinatura nem notarização. A validação de instalação em runner Intel é separada da qualificação física da GPU e do painel Acer. A qualificação em Tahoe, suspensão, reprodução prolongada, fluidez e energia continua pendente.
+O Preview inclui o aplicativo, o executor com os componentes ativos, os PKGs de instalação e desinstalação, a recuperação, o SBOM, o acervo de pesquisa em ZIP e os hashes SHA-256. O build padrão aplica assinatura ad hoc ao app e gera PKGs sem assinatura nem notarização.
+
+A qualificação física do Acer permanece pendente. A proposta de integração SurfacePitch do WhateverXe-Enhanced tem ciclo de revisão e qualificação próprio. [Intervenções](ACTIVE-FEATURES.md) · [Compatibilidade](COMPATIBILITY.md) · [Comparação A/B](PERFORMANCE-REPORT.md)

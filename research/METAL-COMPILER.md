@@ -1,0 +1,13 @@
+# Metal, shaders e compiladores
+
+2026-12-09. O laboratório existente mantém AIR, metallib e execução Metal independentes da exportação. A sequência de qualificação exige compilar, criar pipeline, submeter, concluir e verificar resultado. As mesmas condições devem ser registradas ao explorar MPS, ICB, Binary Archives, argument buffers, resource heaps e compilação MSL. O laboratório E7 ampliou a referência de submissão hospedada da série Metal 2/3. As capacidades devem ser testadas no 46A3 por recurso. [Metal 2](https://github.com/rodrigosalesf/WhateverXe-Enhanced/tree/84c677a0a590d730f8b6ffe9337a240f8df09d5e) · [Metal 3](https://github.com/rodrigosalesf/WhateverXe-Enhanced/tree/e1cb05620ea555e07f58b29dc63ce6345495cb85) · [Metal](https://developer.apple.com/documentation/metal)
+
+Graphics 0.4.6 registra o serializer AIR-v4 da GPUCompiler para Sonoma a Tahoe, adaptadores e correções POSH, depth/stencil, interpolação e cabeçalhos dinâmicos MPS. Os artefatos mantêm a cadeia de origem e assinatura por estágio. O Companion consome a API pública e pode testar cache local por pipeline e por versão de recurso. Uma tentativa de alterar o backend exigiria o contrato e a responsabilidade de Graphics. [Proveniência](https://github.com/b00t0x/WhateverXe-Graphics/blob/v0.4.6/docs/SOURCES.md)
+
+| Referências de comparação | Uso e licenças |
+| --- | --- |
+| MoltenVK, SPIRV-Tools e Vulkan-Docs | Tradução e verificação do contrato SPIR-V para um caminho Vulkan próprio. MoltenVK e SPIRV-Tools Apache-2.0, ver arquivos de licenças para Vulkan-Docs. [MoltenVK](https://github.com/KhronosGroup/MoltenVK) · [SPIRV-Tools](https://github.com/KhronosGroup/SPIRV-Tools) · [Vulkan Docs](https://github.com/KhronosGroup/Vulkan-Docs) |
+| ANGLE, Dawn, wgpu | Compatibilidade e suites GLES/WebGPU no escopo de seu backend. Ver avisos por arquivo no uso de Chromium ANGLE e Dawn. wgpu tem opção Apache-2.0 ou MIT. [ANGLE](https://github.com/google/angle) · [Dawn](https://github.com/google/dawn) · [wgpu](https://github.com/gfx-rs/wgpu) |
+| LLVM, OpenGL e OpenCL | LLVM IR é referência conceitual. Os formatos de entrada, adapters e backends Metal, OpenGL e OpenCL instalados pelo Graphics preservam seus contratos e diferenças entre OS. LLVM usa Apache-2.0 com LLVM Exceptions na maior parte da árvore. [LLVM](https://github.com/llvm/llvm-project) · [Graphics](https://github.com/b00t0x/WhateverXe-Graphics/tree/v0.4.6) |
+
+Qualificar caching com workloads idênticos, uma sessão fria e outra aquecida, p95/p99 separados, chave que considere device, SDK, revisão de shader e pipeline, e rejeição de arquivo obsoleto. Use `xcrun metal`, `metallib`, Instruments, Metal System Trace e Metal GPU Capture quando presentes no runner ou alvo.

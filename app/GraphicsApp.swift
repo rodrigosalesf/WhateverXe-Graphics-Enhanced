@@ -24,20 +24,26 @@ private struct Failure: Codable, Identifiable {
     }
 }
 
-private enum Worker {
+enum Worker {
     static func run(_ operation: Workload, profile: Profile, media: MediaOptions) async throws -> Report {
-        guard let executable = Bundle.main.url(forAuxiliaryExecutable: "wxge-probe") else {
-            throw NSError(domain: "Worker", code: 66)
-        }
         var args = [operation.rawValue, profile.rawValue]
         if operation == .media {
             args += [media.mode.rawValue, media.resolution.rawValue, media.allowFallback ? "fallback" : "hardware"]
         }
-        return try await Task.detached(priority: .userInitiated) { [args] in
+        let report: Report = try await run(arguments: args)
+        guard report.schema == 1, report.workload == operation else { throw NSError(domain: "Worker", code: 65) }
+        return report
+    }
+
+    static func run<Result: Decodable & Sendable>(arguments: [String]) async throws -> Result {
+        guard let executable = Bundle.main.url(forAuxiliaryExecutable: "wxge-probe") else {
+            throw NSError(domain: "Worker", code: 66)
+        }
+        return try await Task.detached(priority: .userInitiated) {
             let process = Process()
             let output = Pipe()
             process.executableURL = executable
-            process.arguments = args
+            process.arguments = arguments
             process.standardOutput = output
             process.standardError = FileHandle.nullDevice
             try process.run()
@@ -47,9 +53,7 @@ private enum Worker {
                   data.count <= 128 * 1024 else {
                 throw NSError(domain: "Worker", code: Int(process.terminationStatus))
             }
-            let report = try JSONDecoder().decode(Report.self, from: data)
-            guard report.schema == 1, report.workload == operation else { throw NSError(domain: "Worker", code: 65) }
-            return report
+            return try JSONDecoder().decode(Result.self, from: data)
         }.value
     }
 }
@@ -75,8 +79,9 @@ private struct Dashboard: View {
 
     var body: some View {
         TabView {
+            ActiveMediaView().tabItem { Label("Exportação de vídeo", systemImage: "film") }
             diagnostics.tabItem { Label("Diagnósticos", systemImage: "waveform.path") }
-            comparison.tabItem { Label("Comparação", systemImage: "chart.bar.xaxis") }
+            comparison.tabItem { Label("Tempos de sondas", systemImage: "chart.bar.xaxis") }
             failures.tabItem { Label("Falhas", systemImage: "list.bullet.rectangle") }
             recovery.tabItem { Label("Recuperação", systemImage: "lifepreserver") }
         }

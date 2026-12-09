@@ -1,0 +1,13 @@
+# Active Graphics Enhancement Engine
+
+Atualizado em 2026-12-09. A branch de desenvolvimento partiu de `f775c6dce203b0e54f66f87e9af45d509b9732a8`, ponta remota de `develop/v1.0.0` e commit da Preview 2. A branch `main` do repositório mantém a árvore histórica de distribuição de Graphics. Os diagnósticos de SwiftUI, Metal, IOSurface, VideoToolbox e empacotamento continuam na branch de desenvolvimento. [Preview 2](https://github.com/rodrigosalesf/WhateverXe-Graphics-Enhanced/releases/tag/v1.0.0-preview-2) · [CI de referência](https://github.com/rodrigosalesf/WhateverXe-Graphics-Enhanced/actions/runs/48358690810)
+
+| Nível | Propriedade e intervenção | Qualificação |
+| --- | --- | --- |
+| A | Um exportador local H.264 recebe um arquivo SDR desprotegido, processa frames no Core Image e grava um MP4. A intervenção reutiliza IOSurfaces de saída em um pool limitado. O braço original aloca cada saída separadamente. | Implementação local, qualificação física pendente. A API Core Video informa alocações diretas, leases, IDs observados e pressão do pool. |
+| B | A WhateverXe-Enhanced possui o caminho nativo do SurfacePitch e a decisão de instalação. O Companion pode observar um recibo versionado em integração com o proprietário. | Experimental. O recibo precisa de pareamento com build, Graphics, ambiente e sessão de mídia. |
+| C | Uma segunda kext exigiria um ponto de extensão demonstrado e um contrato de ciclo de vida com os dois drivers proprietários. | Bloqueado pelos contratos disponíveis. O PKG instala o consumidor e as ferramentas do Companion. |
+
+A hipótese A é reduzir churn de alocação em uma exportação real sem alterar seus frames. O limite é aplicado pelo Core Video e a sessão segura um frame de entrada por iteração. O driver e o writer mantêm seus próprios recursos. Identificadores de IOSurface observados têm escopo de uma exportação, com possibilidade de reciclagem pelo sistema. Ganhos de bytes copiados, RAM total, CPU, tempo e energia exigem instrumentos independentes. [Core Video Pixel Buffer Pool](https://developer.apple.com/documentation/corevideo/cvpixelbufferpool) · [AVAssetWriter](https://developer.apple.com/documentation/avfoundation/avassetwriter)
+
+Stability, Performance e Power no nível A compartilham a mesma medida concreta de contenção: backpressure limitada, vida útil da sessão por tarefa e encerramento de recursos após exportação. Frame pacing de apresentação e contadores do compositor exigem consumidores que apresentam à tela. Display13, contextos, clocks e sincronização de engines permanecem na pilha nativa. [Contratos](INTEGRATION-CONTRACTS.md) · [Hardware](HARDWARE-QUALIFICATION.md)
