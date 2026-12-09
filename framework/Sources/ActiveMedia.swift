@@ -122,7 +122,12 @@ public enum ActiveMedia {
         let bounds = CGRect(x: 0, y: 0, width: width, height: height)
         guard let color = CGColorSpace(name: CGColorSpace.itur_709) else { throw Failure.unsupportedColor }
 
-        let device = renderer == .metal ? MTLCreateSystemDefaultDevice() : nil
+        let device: MTLDevice?
+        if renderer == .metal {
+            device = Inventory.referenceDevice(for: MTLCopyAllDevices()) ?? MTLCreateSystemDefaultDevice()
+        } else {
+            device = nil
+        }
         let options: [CIContextOption: Any] = [.cacheIntermediates: false, .useSoftwareRenderer: renderer == .software]
         let context: CIContext
         if let device {

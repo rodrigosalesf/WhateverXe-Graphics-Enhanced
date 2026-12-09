@@ -86,19 +86,52 @@ final class ActiveMediaTests: XCTestCase {
         XCTAssertEqual(ActiveProfile.experimental.mediaMode(experimentalPool: true), .pooled)
     }
 
-    private func makeClip(_ url: URL) async throws {
+    func testExportDownscalesSDRVideoAndPreservesRepresentativeColor() async throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: false)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let source = root.appendingPathComponent("large.mp4")
+        let output = root.appendingPathComponent("scaled.mp4")
+        try await makeClip(source, width: 1440, height: 810, frameCount: 3)
+        let evidence = try await ActiveMedia.export(source: source, destination: output,
+                                                    mode: .pooled, renderer: .software)
+        XCTAssertEqual(evidence.width, 1280)
+        XCTAssertEqual(evidence.height, 720)
+        XCTAssertEqual(evidence.frames, 3)
+        let asset = AVURLAsset(url: output)
+        let tracks = try await asset.loadTracks(withMediaType: .video)
+        let track = try XCTUnwrap(tracks.first)
+        let reader = try AVAssetReader(asset: asset)
+        let decoded = AVAssetReaderTrackOutput(track: track,
+            outputSettings: [kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_32BGRA])
+        reader.add(decoded)
+        XCTAssertTrue(reader.startReading())
+        let sample = try XCTUnwrap(decoded.copyNextSampleBuffer())
+        let frame = try XCTUnwrap(CMSampleBufferGetImageBuffer(sample))
+        XCTAssertEqual(CVPixelBufferGetWidth(frame), 1280)
+        XCTAssertEqual(CVPixelBufferGetHeight(frame), 720)
+        XCTAssertEqual(CVPixelBufferLockBaseAddress(frame, .readOnly), kCVReturnSuccess)
+        defer { CVPixelBufferUnlockBaseAddress(frame, .readOnly) }
+        let pixels = try XCTUnwrap(CVPixelBufferGetBaseAddress(frame)).assumingMemoryBound(to: UInt8.self)
+        let center = 360 * CVPixelBufferGetBytesPerRow(frame) + 640 * 4
+        XCTAssertEqual(Double(pixels[center]), 100, accuracy: 30)
+        XCTAssertEqual(Double(pixels[center + 1]), 100, accuracy: 30)
+        XCTAssertLessThan(Int(pixels[center + 2]), 30)
+    }
+
+    private func makeClip(_ url: URL, width: Int = 96, height: Int = 64, frameCount: Int = 60) async throws {
         let writer = try AVAssetWriter(outputURL: url, fileType: .mp4)
         let input = AVAssetWriterInput(mediaType: .video, outputSettings: [
-            AVVideoCodecKey: AVVideoCodecType.h264, AVVideoWidthKey: 96, AVVideoHeightKey: 64
+            AVVideoCodecKey: AVVideoCodecType.h264, AVVideoWidthKey: width, AVVideoHeightKey: height
         ])
         let adaptor = AVAssetWriterInputPixelBufferAdaptor(assetWriterInput: input, sourcePixelBufferAttributes: [
             kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_32BGRA,
-            kCVPixelBufferWidthKey as String: 96, kCVPixelBufferHeightKey as String: 64
+            kCVPixelBufferWidthKey as String: width, kCVPixelBufferHeightKey as String: height
         ])
         writer.add(input)
         XCTAssertTrue(writer.startWriting())
         writer.startSession(atSourceTime: .zero)
-        for index in 0..<60 {
+        for index in 0..<frameCount {
             for _ in 0..<1_000 where !input.isReadyForMoreMediaData {
                 try await Task.sleep(for: .milliseconds(2))
             }
@@ -108,11 +141,11 @@ final class ActiveMediaTests: XCTestCase {
             CVPixelBufferLockBaseAddress(buffer, [])
             let data = try XCTUnwrap(CVPixelBufferGetBaseAddress(buffer)).assumingMemoryBound(to: UInt8.self)
             let stride = CVPixelBufferGetBytesPerRow(buffer)
-            for row in 0..<64 {
-                for column in 0..<96 {
+            for row in 0..<height {
+                for column in 0..<width {
                     let offset = row * stride + column * 4
-                    data[offset] = UInt8((row * 4 + index) % 256)
-                    data[offset + 1] = UInt8(column * 2)
+                    data[offset] = UInt8((row * 200 / height + index) % 256)
+                    data[offset + 1] = UInt8(column * 200 / width)
                     data[offset + 2] = UInt8(index * 4)
                     data[offset + 3] = 255
                 }
