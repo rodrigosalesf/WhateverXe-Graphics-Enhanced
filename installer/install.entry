@@ -17,4 +17,4 @@ for receipt in Common "$os_component"; do
                 /usr/bin/awk '$1 == "version:" { print $2 }' || :)
     printf 'Graphics %s: %s\n' "$receipt" "${observed:-recibo indisponível}"
 done
-install_app "$package_resources/App.zip" "$package_resources/App.sha256"
+install_app "$package_resources/App.zip" "$package_resources/App.sha256" "$package_resources/App.manifest"

@@ -13,6 +13,6 @@ sudo ./wxge-recovery.sh rollback
 
 O modo `rollback` restaura o estado anterior quando o diário ainda não confirmou o commit. Se a substituição já foi confirmada, o comando conclui o registro do backup. Para voltar à versão anterior nesse caso, use `sudo ./wxge-recovery.sh restore-previous`. Se a interrupção deixou um bloqueio, execute `sudo ./wxge-recovery.sh unlock` depois de confirmar que nenhum Instalador está ativo. O comando verifica se o PID registrado ainda responde. Uma cópia com assinatura danificada exige preservar o diário e identificar manualmente o bundle antes de removê-lo.
 
-Para parar as cargas experimentais, selecione o perfil Conservador no aplicativo. Em falhas de boot relacionadas à pilha original, use a EFI de recuperação conhecida do mantenedor.
+O rollback prepara e verifica a cópia de restauração antes de retirar o app ativo. O diário permanece disponível até a conclusão da limpeza do backup substituído. Em uma nova tentativa, o instalador remove diretórios temporários de extração abandonados dentro do estado próprio.
 
-Na aba **Exportação de vídeo**, selecione **Desativar melhorias** para voltar ao modo Original. **Restaurar anterior** recupera o último perfil selecionado. Exports já concluídos continuam utilizáveis. Um encerramento forçado pode deixar uma pasta oculta `.wxge-<UUID>` ao lado do destino. Com o executor encerrado, remova apenas a pasta temporária da tentativa interrompida. Em A/B, é possível manter o MP4 concluído e repetir em pasta nova.
+Para parar as cargas experimentais, selecione o perfil Conservador no aplicativo. Em falhas de boot relacionadas à pilha original, use a EFI de recuperação conhecida do mantenedor.

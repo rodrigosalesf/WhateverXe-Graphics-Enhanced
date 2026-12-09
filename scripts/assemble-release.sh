@@ -85,6 +85,7 @@ entry "$work/install/postinstall" installer/install.entry
 entry "$work/uninstall/postinstall" installer/uninstall.entry
 entry "$dist/wxge-recovery.sh" installer/recover.entry
 cp "$dist/WhateverXe-Graphics-Enhanced-app.zip" "$work/install/App.zip"
+cp "$app/Contents/Resources/installation-manifest.txt" "$work/install/App.manifest"
 shasum -a 256 "$work/install/App.zip" | awk '{ print $1 }' > "$work/install/App.sha256"
 build_product "WhateverXe-Graphics-Enhanced-$version.pkg" install
 build_product 'WhateverXe-Graphics-Enhanced-Uninstaller.pkg' uninstall
