@@ -15,8 +15,6 @@ O Info.plist em disco, a presença de uma kext carregada, a publicação da ABI 
 
 Referência A/B inicial proposta para qualificação no painel eDP Acer de 6 bits. CI739 RELEASE `8f19810e8137f101ca24c17134bc2acc2b1bd74d` com Graphics 0.4.6. O CI486 é referência de recuperação do Enhanced e o CI762 permanece candidato. [CI739](https://github.com/rodrigosalesf/WhateverXe-Enhanced/releases/tag/enhanced-ci739-preview) · [Graphics 0.4.6](https://github.com/b00t0x/WhateverXe-Graphics/releases/tag/v0.4.6) · [CI762](https://github.com/rodrigosalesf/WhateverXe-Enhanced/pull/80)
 
-## Exportação ativa
+## Integração sistêmica
 
-O exportador local usa APIs públicas em macOS Intel Sequoia e Tahoe e tolera ausência de WhateverXe e Graphics para execução em VM ou outros hosts com suporte AVFoundation. Core Image em Metal requer um dispositivo reconhecido. O modo CPU é selecionável. Os guards de identidade, ABI e hashes acima são aplicados às cargas diagnósticas de hardware de referência e não servem para classificar o codificador escolhido pelo AVAssetWriter.
-
-No Acer, mantenha a versão Enhanced já validada para o equipamento. A proposta SurfacePitch requer uma build Enhanced com o recibo v1, Graphics 0.4.6 e os guards do caminho H.264 normal. A evidência do runner e a matriz física devem ser registradas separadamente. [Contrato](INTEGRATION-CONTRACTS.md)
+A proposta SurfacePitch requer uma build Enhanced com o recibo v1 e os guards do caminho H.264 normal. O recibo é somente evidência declarada pelo driver; não é uma intervenção nova. Nenhuma nova capacidade sistêmica foi qualificada. [Contrato](INTEGRATION-CONTRACTS.md)

@@ -2,7 +2,7 @@
 
 [Português (Brasil)](README.pt-BR.md) · [Compatibility](docs/COMPATIBILITY.md) · [Recovery](docs/RECOVERY.md)
 
-WhateverXe Graphics Enhanced 1.0.0 Preview provides local video export and on-demand graphics diagnostics on Intel macOS. In **Exportação de vídeo**, select an SDR clip to export a video-only H.264 MP4. The Experimental profile can enable a bounded IOSurface reuse pool. Original restores per-frame allocation. Run A/B from the same tab to compare rendered pixels and export evidence.
+This development branch targets system-wide graphics improvements through the driver that owns each graphics path. The Preview 3 local video exporter is retired from the product; its implementation and results remain on the previous branch and release. The current app is a secondary diagnostic and validation tool. No new system-wide intervention is implemented or qualified yet. Builds are development artifacts only; this branch does not publish releases.
 
 The hardware target is the Acer Aspire A515-57 with GPU PCI ID `8086:46a3`, Sequoia 15.8 or Tahoe 26.7 and WhateverXe Graphics 0.4.6. The SwiftUI app also reports stack compatibility and runs opt-in Metal, VideoToolbox, IOSurface and color diagnostics through an on-demand worker.
 

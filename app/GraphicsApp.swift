@@ -79,7 +79,6 @@ private struct Dashboard: View {
 
     var body: some View {
         TabView {
-            ActiveMediaView().tabItem { Label("Exportação de vídeo", systemImage: "film") }
             diagnostics.tabItem { Label("Diagnósticos", systemImage: "waveform.path") }
             comparison.tabItem { Label("Tempos de sondas", systemImage: "chart.bar.xaxis") }
             failures.tabItem { Label("Falhas", systemImage: "list.bullet.rectangle") }
