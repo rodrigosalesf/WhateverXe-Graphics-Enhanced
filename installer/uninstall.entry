@@ -1,0 +1,10 @@
+[[ ${3:-} == / && $EUID == 0 ]] || fatal 'use o volume de inicialização'
+set_paths
+if [[ ! -e "$state" && ! -L "$state" && ! -e "$app" && ! -L "$app" ]]; then
+    printf '%s\n' 'Aplicativo ausente.'
+    exit 0
+fi
+[[ -d "$state" && ! -L "$state" ]] || fatal 'registro próprio ausente'
+init_state
+take_lock
+uninstall_app

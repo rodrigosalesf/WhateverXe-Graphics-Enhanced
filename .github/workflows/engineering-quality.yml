@@ -1,0 +1,75 @@
+name: Engineering quality
+on:
+  pull_request:
+  push:
+    branches: ['develop/**', main]
+  workflow_dispatch:
+    inputs:
+      licensed_pvs:
+        description: Run on an authorized self-hosted PVS-Studio runner
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  source:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Install analyzers
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang-tidy cppcheck shellcheck
+      - name: Analyze the portable C++ and shell code
+        run: |
+          clang-tidy core/WXCore.cpp -- -std=c++17 -Icore/include
+          cppcheck --enable=warning,performance,portability --inline-suppr --error-exitcode=1 --std=c++17 -Icore/include core/WXCore.cpp
+          shellcheck scripts/*.sh tests/*/*.sh labs/metal/build.sh fixtures/generate.sh
+  codeql:
+    runs-on: ubuntu-latest
+    if: github.event.repository.visibility == 'public'
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: github/codeql-action/init@a8d1ac45b9a34d11fe398d5503176af0d06b303e # v3.30.7
+        with:
+          languages: c-cpp, python, actions
+          build-mode: manual
+      - run: tests/unit/run.sh
+      - uses: github/codeql-action/analyze@a8d1ac45b9a34d11fe398d5503176af0d06b303e # v3.30.7
+  scorecard:
+    runs-on: ubuntu-latest
+    if: github.event.repository.visibility == 'public' && github.event_name != 'pull_request'
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: ossf/scorecard-action@4eaacf0543bb3f2c246792bd56e8cdeffafb205a # v2.4.3
+        with:
+          results_file: scorecard.sarif
+          results_format: sarif
+          publish_results: false
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: scorecard
+          path: scorecard.sarif
+  pvs:
+    if: github.event_name == 'workflow_dispatch' && inputs.licensed_pvs && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: [self-hosted, linux, pvs-studio]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Licensed host analysis
+        run: |
+          python3 -c 'import json,os; print(json.dumps([{"directory":os.getcwd(),"file":"core/WXCore.cpp","arguments":["c++","-std=c++17","-Icore/include","-c","core/WXCore.cpp"]}]))' > compile_commands.json
+          pvs-studio-analyzer analyze -f compile_commands.json -o pvs.log
+          plog-converter -t sarif -o pvs.sarif pvs.log
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: pvs-studio
+          path: pvs.sarif

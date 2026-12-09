@@ -1,0 +1,29 @@
+#!/bin/bash
+set -euo pipefail
+[[ $(uname -s) == Darwin && $(uname -m) == x86_64 ]]
+dist=${1:-dist}
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+pkg="$dist/WhateverXe-Graphics-Enhanced-1.0.0.pkg"
+uninstaller="$dist/WhateverXe-Graphics-Enhanced-Uninstaller.pkg"
+/usr/sbin/pkgutil --expand-full "$pkg" "$work/install"
+/usr/sbin/pkgutil --expand-full "$uninstaller" "$work/uninstall"
+grep -F 'hostArchitectures="x86_64"' "$work/install/Distribution"
+find "$work/install" -name App.zip -print | grep -q App.zip
+if find "$work" -name '*.kext' -print | grep -q .; then
+    printf '%s\n' 'Kernel payload detected' >&2
+    exit 1
+fi
+# Run only on an explicitly designated disposable Intel test machine.
+if [[ ${WXGE_INSTALL_SMOKE:-0} == 1 ]]; then
+    app='/Applications/WhateverXe Graphics Enhanced.app'
+    [[ ! -e "$app" ]]
+    sudo /usr/sbin/installer -pkg "$pkg" -target /
+    codesign --verify --deep --strict "$app"
+    "$app/Contents/MacOS/wxge-probe" inspect conservative > "$work/report.json"
+    python3 -c 'import json,sys; assert json.load(open(sys.argv[1]))["schema"] == 1' "$work/report.json"
+    sudo /usr/sbin/installer -pkg "$pkg" -target /
+    sudo /usr/sbin/installer -pkg "$uninstaller" -target /
+    sudo /usr/sbin/installer -pkg "$uninstaller" -target /
+    [[ ! -e "$app" ]]
+fi

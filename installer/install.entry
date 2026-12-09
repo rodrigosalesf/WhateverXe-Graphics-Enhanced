@@ -1,0 +1,20 @@
+[[ ${3:-} == / && $EUID == 0 ]] || fatal 'use o volume de inicialização'
+[[ $(/usr/bin/uname -m) == x86_64 && $(/usr/sbin/sysctl -in sysctl.proc_translated) != 1 ]] ||
+    fatal 'esta distribuição requer Intel x86_64 nativo'
+version=$(/usr/bin/sw_vers -productVersion)
+case "$version" in
+    15.*) os_component=Sequoia ;;
+    26.*) os_component=Tahoe ;;
+    *) fatal 'esta distribuição requer macOS Sequoia ou Tahoe' ;;
+esac
+package_resources=$(cd "$(/usr/bin/dirname "$0")" && pwd -P)
+set_paths
+init_state
+take_lock
+for receipt in Common "$os_component"; do
+    receipt_id="org.b00t0x.WhateverXe.$receipt"
+    observed=$(/usr/sbin/pkgutil --pkg-info "$receipt_id" 2>/dev/null |
+                /usr/bin/awk '$1 == "version:" { print $2 }' || :)
+    printf 'Graphics %s: %s\n' "$receipt" "${observed:-recibo indisponível}"
+done
+install_app "$package_resources/App.zip" "$package_resources/App.sha256"

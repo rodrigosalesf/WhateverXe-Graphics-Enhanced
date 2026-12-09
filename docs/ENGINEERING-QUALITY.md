@@ -1,0 +1,16 @@
+# Qualidade de engenharia
+
+| Ferramenta | Escopo e estado |
+| --- | --- |
+| GCC, Clang 17, ASan, UBSan, Clang Static Analyzer | Executados localmente no núcleo C++ |
+| ShellCheck, Actionlint | Executados localmente nos scripts e workflows |
+| Swift 6.2.4 no Linux | Parsing de fontes. O SDK Apple e os frameworks nativos exigem o job macOS |
+| XCTest, xcodebuild, pkgbuild, productbuild, pkgutil, codesign | Workflows ou build script configurados, aguardando macOS |
+| Clang-Tidy e Cppcheck | Configurados no workflow de qualidade |
+| GitHub CodeQL e OpenSSF Scorecard CI | Jobs configurados para repositório público |
+| PVS-Studio | Job manual configurado para runner autorizado com licença própria. Execução pendente |
+| SonarQube Cloud, DeepSource, Qodana, SwiftLint, Ruff, CodSpeed, GCovr, Codecov, TSan, libFuzzer, OSV, Trivy, Gitleaks, CodeRabbit | Sem execução registrada para esta versão |
+| Dependabot e SPDX | Configuração de atualização das Actions e gerador de SBOM dos artefatos |
+| Instruments, Metal System Trace, GPU Capture, powermetrics | Reservados à qualificação no ambiente físico |
+
+Execução anterior no Enhanced pode registrar sucesso para outros escopos. CI762 executou TSan e Clang-Tidy/Cppcheck no upstream, com PVS-Studio e Scorecard pulados. O relato DeepSource C/C++ do PR #80 menciona ocorrências fora do diff. Os resultados do Enhanced não são gates aprovados do Companion. [CI762 Engineering Quality](https://github.com/rodrigosalesf/WhateverXe-Enhanced/actions/runs/48327683077) · [PR #80](https://github.com/rodrigosalesf/WhateverXe-Enhanced/pull/80)

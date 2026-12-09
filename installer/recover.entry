@@ -1,0 +1,46 @@
+[[ $EUID == 0 ]] || fatal 'execute com sudo'
+set_paths
+[[ -d "$state" && ! -L "$state" ]] || fatal 'registro de instalação ausente'
+init_state
+case "${1:-}" in
+    status)
+        for item in "$app" "$incoming" "$saved" "$previous" "$retired" "$journal" "$lock"; do
+            [[ ! -e "$item" && ! -L "$item" ]] || printf '%s\n' "$item"
+        done
+        ;;
+    unlock)
+        [[ -d "$lock" && ! -L "$lock" ]] || fatal 'bloqueio ausente'
+        pid=''
+        if [[ -f "$lock/pid" && ! -L "$lock/pid" ]]; then
+            IFS= read -r pid < "$lock/pid" || :
+        fi
+        if [[ "$pid" =~ ^[0-9]+$ ]] && /bin/kill -0 "$pid" 2>/dev/null; then
+            fatal 'processo ainda ativo'
+        fi
+        /bin/rm -f "$lock/pid"
+        /bin/rmdir "$lock"
+        ;;
+    rollback)
+        take_lock
+        if [[ -e "$journal" || -L "$journal" ]]; then
+            rollback_pending
+        else
+            [[ ! -e "$saved" && ! -L "$saved" ]] || fatal 'backup pendente sem diário'
+            remove_inactive "$incoming"
+            /bin/rm -rf -- "$restore_stage"
+            log_event 'nenhuma substituição pendente'
+        fi
+        ;;
+    restore-previous)
+        take_lock
+        [[ ! -e "$journal" && ! -e "$saved" && ! -e "$incoming" ]] ||
+            fatal 'resolva a instalação pendente antes de restaurar'
+        valid_app "$app" && valid_app "$previous" || fatal 'faltam duas versões verificáveis'
+        /bin/rm -rf -- "$restore_stage"
+        /usr/bin/ditto "$previous" "$restore_stage"
+        valid_app "$restore_stage" || fatal 'cópia anterior inválida'
+        /bin/mv "$restore_stage" "$incoming"
+        replace_app upgrade
+        ;;
+    *) fatal 'modo esperado: status, unlock, rollback ou restore-previous' ;;
+esac
