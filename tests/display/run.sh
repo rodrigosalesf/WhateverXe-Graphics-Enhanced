@@ -19,7 +19,7 @@ if [[ $# == 1 ]]; then
 fi
 flags=(-std=c11 -Wall -Wextra -Wpedantic -Werror)
 if [[ ${SANITIZE:-0} == 1 ]]; then
-    flags+=(-fsanitize=address,undefined -fno-omit-frame-pointer -g)
+    flags+=("-fsanitize=address,undefined" -fno-omit-frame-pointer -g)
 fi
 "${CC:-cc}" "${flags[@]}" -I display tests/display/icc.c -o "$tmp/icc"
 for profile in "$tmp"/*.icc; do

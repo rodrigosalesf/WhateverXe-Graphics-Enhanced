@@ -22,10 +22,10 @@ if [[ ${WXGE_INSTALL_SMOKE:-0} == 1 ]]; then
     codesign --verify --deep --strict "$app"
     [[ $(xcrun lipo -archs "$app/Contents/MacOS/wxge-display") == x86_64 ]]
     tests/display/run.sh "$app/Contents/MacOS/wxge-display"
-    if sudo "$app/Contents/MacOS/wxge-display" apply test.icc > "$work/display-root.log" 2>&1; then
+    if root_output=$(sudo "$app/Contents/MacOS/wxge-display" apply test.icc 2>&1); then
         exit 1
     fi
-    grep -F 'without sudo' "$work/display-root.log"
+    grep -F 'without sudo' <<< "$root_output"
     "$app/Contents/MacOS/wxge-probe" inspect conservative > "$work/report.json"
     python3 -c 'import json,sys; assert json.load(open(sys.argv[1]))["schema"] == 1' "$work/report.json"
     sudo /usr/sbin/installer -dumplog -pkg "$pkg" -target /
