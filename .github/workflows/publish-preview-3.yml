@@ -1,0 +1,72 @@
+name: Publish verified Preview 3
+on:
+  push:
+    branches: [release/publish-preview-3]
+permissions:
+  actions: read
+  contents: write
+concurrency: publish-verified-preview-3
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Verify source and native gates
+        run: |
+          tag=41cc77989cc666527ae7189333dfc63f9bf3e54a
+          pull=02ab88e56ee41ab1668266a5a649d03a2ace5397
+          tag_tree=$(gh api "repos/$GH_REPO/git/commits/$tag" --jq .tree.sha)
+          pull_tree=$(gh api "repos/$GH_REPO/git/commits/$pull" --jq .tree.sha)
+          test "$tag_tree" = "$pull_tree"
+          test "$(gh api "repos/$GH_REPO/actions/runs/48368229268" --jq .head_sha)" = "$tag"
+          for job in host macos; do
+            status=$(gh api "repos/$GH_REPO/actions/runs/48368229268/jobs" |
+              jq -r --arg job "$job" '.jobs[] | select(.name == $job) | .conclusion')
+            test "$status" = success
+          done
+          test "$(gh api "repos/$GH_REPO/actions/runs/48368198587" --jq .head_sha)" = "$tag"
+          test "$(gh api "repos/$GH_REPO/actions/runs/48368198587/jobs" --jq '.jobs[] | select(.name == "sequoia") | .conclusion')" = success
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5.0.0
+        with:
+          name: WhateverXe-Graphics-Enhanced-preview-intel
+          path: dist
+          run-id: '48368229268'
+          github-token: ${{ github.token }}
+      - name: Upload verified files and publish prerelease
+        working-directory: dist
+        run: |
+          tag=v1.0.0-preview-3
+          release_id=475622340
+          sha256sum -c SHA256SUMS.txt
+          jq -e '.packages[0].sourceInfo == "Git commit 41cc77989cc666527ae7189333dfc63f9bf3e54a"' SBOM.json
+          gh api "repos/$GH_REPO/releases/$release_id" |
+            jq -e --arg tag "$tag" '.tag_name == $tag and .draft and .prerelease'
+          gh api "repos/$GH_REPO/releases/$release_id/assets?per_page=100" > "$RUNNER_TEMP/wxge-assets.json"
+          files=( ./*.pkg ./*.zip ./*.md ./wxge-recovery.sh ./SHA256SUMS.txt ./SBOM.json )
+          missing=()
+          for path in "${files[@]}"; do
+            if ! jq -e --arg name "${path#./}" 'any(.[]; .name == $name)' "$RUNNER_TEMP/wxge-assets.json" >/dev/null; then
+              missing+=("$path")
+            fi
+          done
+          if (( ${#missing[@]} )); then gh release upload "$tag" "${missing[@]}"; fi
+          gh api "repos/$GH_REPO/releases/$release_id/assets?per_page=100" > "$RUNNER_TEMP/wxge-assets.json"
+          python3 - "$RUNNER_TEMP/wxge-assets.json" "${files[@]}" <<'PYTHON'
+          import hashlib
+          import json
+          from pathlib import Path
+          import sys
+
+          assets = {item["name"]: item for item in json.loads(Path(sys.argv[1]).read_text())}
+          assert set(assets) == {Path(name).name for name in sys.argv[2:]}
+          for name in sys.argv[2:]:
+              path = Path(name)
+              asset = assets[path.name]
+              assert asset["state"] == "uploaded" and asset["size"] == path.stat().st_size, name
+              if asset.get("digest"):
+                  assert asset["digest"] == "sha256:" + hashlib.sha256(path.read_bytes()).hexdigest(), name
+          PYTHON
+          gh release edit "$tag" --draft=false --prerelease
