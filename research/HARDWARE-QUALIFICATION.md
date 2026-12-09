@@ -1,0 +1,12 @@
+# Qualificação no Acer Aspire A515-57
+
+Protocolo inicial de 2026-12-09. Alvo: i5-12450H, Xe-LP 8086:46A3, 20 GB, painel interno N156HGA-EA3 1920×1080 6 bits, macOS Tahoe 26.7.3 (25G342), Graphics 0.4.6, Xcode 26.5 (17F42) para reproduzir a build, e revisão Enhanced identificada. Registre Sequoia em uma rodada distinta. HDMI é independente. Os testes de VM/CI verificam build, APIs, artefatos e resultados nativos que o runner puder executar. GPU e painel de referência aguardam ensaio físico.
+
+1. Registre sistema/build, identificação do payload Graphics, build/UUID ou hash Enhanced, PCI, renderer, fonte de energia, condição térmica, brilho, taxa e fonte do vídeo. Use material local desprotegido. Reserve um caminho de recuperação conhecido quando houver ensaio do driver.
+2. Execute Original e pool com a mesma fonte, renderer, parâmetros e stack. Repita na ordem A/B e B/A, com resfriamento equivalente. Exporte JSON e os vídeos. Compare frames, dimensões, timestamps e checksum de pixels anteriores à compressão. Teste reprodução da saída. Conte frames e falhas, registre amostras, mediana, p95, p99, dispersão, throughput e pressão do pool. Não converta diferenças isoladas em ganhos qualificados.
+3. Para medir CPU, memória total, bytes e energia, aplique Instruments e recursos do sistema em repetição equivalente. Backing IOSurface compartilhado não fornece por si só a quantidade de cópias do encoder.
+4. Rode séries independentes para vídeo fullscreen no eDP, Mission Control, rolagem, transparências, carga pesada, suspensão, retorno e desligamento. Distinga frame entregue do frame visto. Use a captura óptica para inclinação e banding, sem misturar modo SDR e HDR.
+5. O ensaio SurfacePitch usa build dedicada e flag alternada em dois boots seguros. Confira o recibo de intervenção, valide a sessão H.264 regular e o uso efetivo de hardware; reproduza o stream e observe falhas, qualidade e corrupção. O braço B difere pela flag e estado observado, com versões idênticas. A ausência de uma amostra ou o timeout vai para o relatório de falhas.
+6. Restaure a escolha Original no exportador. Para o ensaio da kext, retire a flag do perfil de teste e reinicie no boot conhecido. Arquive versões, hashes, logs redigidos e evidência óptica separadamente.
+
+Consulte o estado histórico da [matriz de compatibilidade](../docs/COMPATIBILITY.md), a [metodologia de testes](../docs/PERFORMANCE-REPORT.md) e os [experimentos anteriores](FAILED-EXPERIMENTS.md).

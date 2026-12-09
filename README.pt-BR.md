@@ -8,5 +8,4 @@ O alvo é o Acer Aspire A515-57 com GPU PCI `8086:46a3`, Sequoia 15.8 ou Tahoe 2
 
 Execute `tests/unit/run.sh` e `tests/packaging/transaction.sh` em Linux ou macOS. Em macOS Intel com Xcode, execute `xcrun swift test --arch x86_64` e `scripts/assemble-release.sh`. O workflow Preview compila e testa os dois pacotes em runner Intel. Consulte o relatório de testes e a matriz para verificar a qualificação física.
 
-
 [Instalação](docs/INSTALLATION.md) · [Testes](docs/TEST-REPORT.md) · [Pesquisa](docs/RESEARCH-INDEX.md) · [Intervenções ativas](docs/ACTIVE-FEATURES.md) · [Contratos de integração](docs/INTEGRATION-CONTRACTS.md)
