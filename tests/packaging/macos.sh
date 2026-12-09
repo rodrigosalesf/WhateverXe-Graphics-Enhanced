@@ -18,12 +18,12 @@ fi
 if [[ ${WXGE_INSTALL_SMOKE:-0} == 1 ]]; then
     app='/Applications/WhateverXe Graphics Enhanced.app'
     [[ ! -e "$app" ]]
-    sudo /usr/sbin/installer -pkg "$pkg" -target /
+    sudo /usr/sbin/installer -dumplog -pkg "$pkg" -target /
     codesign --verify --deep --strict "$app"
     "$app/Contents/MacOS/wxge-probe" inspect conservative > "$work/report.json"
     python3 -c 'import json,sys; assert json.load(open(sys.argv[1]))["schema"] == 1' "$work/report.json"
-    sudo /usr/sbin/installer -pkg "$pkg" -target /
-    sudo /usr/sbin/installer -pkg "$uninstaller" -target /
-    sudo /usr/sbin/installer -pkg "$uninstaller" -target /
+    sudo /usr/sbin/installer -dumplog -pkg "$pkg" -target /
+    sudo /usr/sbin/installer -dumplog -pkg "$uninstaller" -target /
+    sudo /usr/sbin/installer -dumplog -pkg "$uninstaller" -target /
     [[ ! -e "$app" ]]
 fi
