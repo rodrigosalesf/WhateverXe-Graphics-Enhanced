@@ -8,6 +8,7 @@
 | XCTest, xcodebuild, pkgbuild, productbuild, pkgutil, codesign | Workflows ou build script configurados, aguardando macOS |
 | Clang-Tidy e Cppcheck | Configurados no workflow de qualidade |
 | GitHub CodeQL e OpenSSF Scorecard CI | Jobs configurados para repositório público |
+| OpenSSF Scorecard 5.2.1 local | Seis verificações executadas em checkout limpo. Licença recebeu 9/10, cinco demais receberam 10/10. O relatório local acompanha a entrega de código |
 | PVS-Studio | Job manual configurado para runner autorizado com licença própria. Execução pendente |
 | SonarQube Cloud, DeepSource, Qodana, SwiftLint, CodSpeed, GCovr, Codecov, TSan, libFuzzer, OSV, Trivy, Gitleaks, CodeRabbit | Sem execução registrada para esta versão |
 | Dependabot e SPDX | Configuração de atualização das Actions e gerador de SBOM dos artefatos |
