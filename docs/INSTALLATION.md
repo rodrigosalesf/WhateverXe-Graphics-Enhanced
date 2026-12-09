@@ -11,4 +11,4 @@ O instalador valida plataforma, volume, integridade do arquivo do app e identida
 [Recuperação](RECOVERY.md) · [Compatibilidade](COMPATIBILITY.md)
 
 
-Não instale esta build esperando melhorias globais. O fluxo ainda não contém uma intervenção sistêmica nova; a publicação está suspensa até qualificação.
+O PKG inclui a [caracterização de cor via ColorSync](DISPLAY-COLOR.md) como candidata opt-in. O instalador não altera as preferências de cor. Restaure o perfil original antes de remover o utilitário, ou use Ajustes do Sistema depois da desinstalação.

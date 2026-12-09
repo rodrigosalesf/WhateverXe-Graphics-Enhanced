@@ -17,6 +17,8 @@ jobs:
           python3 tests/unit/system_scope.py
           tests/unit/run.sh
           CXX=clang++ SANITIZE=1 tests/unit/run.sh
+          tests/display/run.sh
+          CC=clang SANITIZE=1 tests/display/run.sh
           clang++ --analyze -std=c++17 -Icore/include -Xanalyzer -analyzer-output=text core/WXCore.cpp
           tests/packaging/transaction.sh
           python3 tests/unit/compare_test.py
@@ -57,3 +59,7 @@ jobs:
           sw_vers
           xcodebuild -version
           xcrun swift test --arch x86_64
+          display_test_dir=$(mktemp -d)
+          trap 'rm -rf "$display_test_dir"' EXIT
+          scripts/build-display.sh "$display_test_dir/wxge-display"
+          tests/display/run.sh "$display_test_dir/wxge-display"

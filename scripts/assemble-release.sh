@@ -29,13 +29,15 @@ for binary in WhateverXeGraphicsEnhanced wxge-probe; do
     [[ $(xcrun lipo -archs "$bin/$binary") == x86_64 ]]
     install -m 0755 "$bin/$binary" "$app/Contents/MacOS/$binary"
 done
+scripts/build-display.sh "$app/Contents/MacOS/wxge-display"
 plutil -lint "$app/Contents/Info.plist"
 codesign --force --options runtime --sign "$app_identity" --identifier "$id.probe" "$app/Contents/MacOS/wxge-probe"
+codesign --force --options runtime --sign "$app_identity" --identifier "$id.display" "$app/Contents/MacOS/wxge-display"
 (
     printf 'Bundle %s\nVersion %s\n' "$id" "$version"
     git rev-parse HEAD
     cd "$app"
-    shasum -a 256 Contents/Info.plist Contents/MacOS/WhateverXeGraphicsEnhanced Contents/MacOS/wxge-probe
+    shasum -a 256 Contents/Info.plist Contents/MacOS/WhateverXeGraphicsEnhanced Contents/MacOS/wxge-probe Contents/MacOS/wxge-display
 ) > "$app/Contents/Resources/installation-manifest.txt"
 codesign --force --options runtime --sign "$app_identity" "$app"
 codesign --verify --deep --strict "$app"
@@ -82,7 +84,7 @@ cp "$dist/WhateverXe-Graphics-Enhanced-app.zip" "$work/install/App.zip"
 shasum -a 256 "$work/install/App.zip" | awk '{ print $1 }' > "$work/install/App.sha256"
 build_product "WhateverXe-Graphics-Enhanced-$version.pkg" install
 build_product 'WhateverXe-Graphics-Enhanced-Uninstaller.pkg' uninstall
-cp docs/{RELEASE-NOTES,COMPATIBILITY,INSTALLATION,RECOVERY,KNOWN-ISSUES,TEST-REPORT,PERFORMANCE-REPORT,ENGINEERING-QUALITY,RESEARCH-INDEX,FEASIBILITY,ACTIVE-FEATURES,INTEGRATION-CONTRACTS}.md "$dist/"
+cp docs/{RELEASE-NOTES,COMPATIBILITY,INSTALLATION,RECOVERY,KNOWN-ISSUES,TEST-REPORT,PERFORMANCE-REPORT,ENGINEERING-QUALITY,RESEARCH-INDEX,FEASIBILITY,ACTIVE-FEATURES,INTEGRATION-CONTRACTS,DISPLAY-COLOR}.md "$dist/"
 mkdir -p "$work/references/docs"
 cp -R research "$work/references/research"
 cp docs/{RESEARCH-INDEX,COMPATIBILITY,INTEGRATION-CONTRACTS,PERFORMANCE-REPORT}.md "$work/references/docs/"

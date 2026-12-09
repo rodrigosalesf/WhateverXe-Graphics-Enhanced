@@ -8,4 +8,4 @@
 - A ferramenta registra falhas das próprias sondas. O diagnóstico de watchdog, RCS, BCS, CCS, GGTT, WindowServer e eventos anteriores exige evidência adicional do sistema ou do driver.
 - As medidas de duas rodadas no app ficam na sessão atual. O comparador externo aceita relatórios de rodadas A/B equivalentes.
 
-- Não há nova intervenção sistêmica implementada. A publicação de releases desta branch está desativada.
+- A candidata ColorSync requer um ICC medido para a unidade do painel. A seleção de um perfil existente é preservada. A publicação de releases desta branch está desativada.
