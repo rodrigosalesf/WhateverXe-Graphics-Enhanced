@@ -5,7 +5,7 @@
 | GCC, Clang 17, ASan, UBSan, Clang Static Analyzer | Executados localmente no núcleo C++ |
 | ShellCheck, Actionlint, Ruff | Executados localmente nos scripts e workflows |
 | Swift 6.2.4 no Linux | Parsing, manifesto SwiftPM e teste executável de exportação. O SDK Apple e os frameworks nativos exigem o job macOS |
-| XCTest, xcodebuild, pkgbuild, productbuild, pkgutil, codesign | Workflows ou build script configurados, aguardando macOS |
+| XCTest, xcodebuild, pkgbuild, productbuild, pkgutil, codesign | Xcode e XCTest executados no runner Intel. PKGs verificados pelo gate de publicação |
 | Clang-Tidy e Cppcheck | Configurados no workflow de qualidade |
 | GitHub CodeQL e OpenSSF Scorecard CI | Jobs configurados para repositório público |
 | OpenSSF Scorecard 5.2.1 local | Seis verificações executadas em checkout limpo. Licença recebeu 9/10, cinco demais receberam 10/10. O relatório local acompanha a entrega de código |

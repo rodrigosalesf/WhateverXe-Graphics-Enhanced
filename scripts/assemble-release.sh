@@ -31,12 +31,12 @@ for binary in WhateverXeGraphicsEnhanced wxge-probe; do
 done
 plutil -lint "$app/Contents/Info.plist"
 codesign --force --options runtime --sign "$app_identity" --identifier "$id.probe" "$app/Contents/MacOS/wxge-probe"
-{
+(
     printf 'Bundle %s\nVersion %s\n' "$id" "$version"
     git rev-parse HEAD
     cd "$app"
     shasum -a 256 Contents/Info.plist Contents/MacOS/WhateverXeGraphicsEnhanced Contents/MacOS/wxge-probe
-} > "$app/Contents/Resources/installation-manifest.txt"
+) > "$app/Contents/Resources/installation-manifest.txt"
 codesign --force --options runtime --sign "$app_identity" "$app"
 codesign --verify --deep --strict "$app"
 ditto -c -k --keepParent "$app" "$dist/WhateverXe-Graphics-Enhanced-app.zip"

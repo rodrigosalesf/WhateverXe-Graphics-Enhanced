@@ -1,6 +1,6 @@
 # Compatibilidade
 
-**Estado da entrega.** Preview de código com testes host. A qualificação física no Acer e a compilação/instalação pelo runner macOS permanecem pendentes.
+**Estado da entrega.** Preview com testes host e XCTest no runner macOS. A qualificação física no Acer permanece pendente.
 
 | Configuração | Comportamento implementado | Evidência |
 | --- | --- | --- |

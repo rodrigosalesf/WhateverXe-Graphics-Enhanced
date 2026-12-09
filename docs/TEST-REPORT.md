@@ -9,9 +9,12 @@
 | Linux x86_64 | Comparação A/B com fixtures de tempo e rejeição de resultados inválidos | Passou |
 | Linux x86_64 | Geração e identificação de fixtures VP8, VP9 e AV1 via FFmpeg/ffprobe | Passou |
 | Linux x86_64 | Parsing dos fontes Swift, manifesto SwiftPM e execução da exportação JSON/CSV/TXT | Passou |
-| macOS runner | SDK, SwiftUI, XCTest, PKGs, instalação e desinstalação | Workflow configurado e ainda sem execução |
+| macOS Intel runner | Xcode 16.4, SDK 15.5, build de teste e XCTest do app e framework | Passou no job macOS de `d16fee0` |
+| macOS Intel runner | Build Release, estrutura dos PKGs, instalação, execução do inventário e remoção | A publicação exige aprovação desse job no SHA da tag |
 | Acer físico, Tahoe e Sequoia | ABI em execução, mídia, painéis, Metal, suspensão e A/B | Pendente |
 
 Na etapa inicial do núcleo, a compilação falhou pela ausência de interface e implementação. Após implementar as funções, as mesmas expectativas passaram. ShellCheck identificou a possibilidade de o FFmpeg consumir stdin do loop gerador, corrigida com `-nostdin`. A validação da recuperação detecta as fases de troca no estado de arquivos simulado, nos limites descritos no teste.
 
 O manifesto SwiftPM inicialmente falhou ao usar a constante `.v15` com PackageDescription 5.10. A declaração passou após trocar para a forma de versão textual. O script de empacotamento confirmou a ausência de ferramentas macOS no Linux, retornando 69.
+
+A primeira execução macOS encontrou uma colisão de nomes entre fontes Swift no filesystem do runner. A segunda encontrou o limite de inferência de uma expressão de relatório VideoToolbox. A execução seguinte passou pela etapa nativa após as duas correções. [Execução no macOS Intel](https://github.com/rodrigosalesf/WhateverXe-Graphics-Enhanced/actions/runs/48356223384)
