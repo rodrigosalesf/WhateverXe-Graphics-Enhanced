@@ -17,6 +17,6 @@ Referência A/B inicial proposta para qualificação no painel eDP Acer de 6 bit
 
 ## Exportação ativa
 
-O exportador local usa APIs públicas em macOS Intel Sequoia e Tahoe e tolera ausência de WhateverXe e Graphics para execução em VM ou outros hosts com suporte AVFoundation. Core Image em Metal requer um dispositivo reconhecido; o modo CPU é selecionável. Os guards de identidade, ABI e hashes acima são aplicados às cargas diagnósticas de hardware de referência e não servem para classificar o codificador escolhido pelo AVAssetWriter.
+O exportador local usa APIs públicas em macOS Intel Sequoia e Tahoe e tolera ausência de WhateverXe e Graphics para execução em VM ou outros hosts com suporte AVFoundation. Core Image em Metal requer um dispositivo reconhecido. O modo CPU é selecionável. Os guards de identidade, ABI e hashes acima são aplicados às cargas diagnósticas de hardware de referência e não servem para classificar o codificador escolhido pelo AVAssetWriter.
 
 No Acer, mantenha a versão Enhanced já validada para o equipamento. A proposta SurfacePitch requer uma build Enhanced com o recibo v1, Graphics 0.4.6 e os guards do caminho H.264 normal. A evidência do runner e a matriz física devem ser registradas separadamente. [Contrato](INTEGRATION-CONTRACTS.md)

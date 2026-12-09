@@ -4,7 +4,7 @@ Atualizado em 2026-12-09. A branch de desenvolvimento partiu de `f775c6dce203b0e
 
 | Nível | Propriedade e intervenção | Qualificação |
 | --- | --- | --- |
-| A | Um exportador local H.264 recebe um arquivo SDR desprotegido, processa frames no Core Image e grava um MP4. A intervenção reutiliza IOSurfaces de saída em um pool limitado; o braço original aloca cada saída separadamente. | Implementação local, qualificação física pendente. A API Core Video informa alocações diretas, leases, IDs observados e pressão do pool. |
+| A | Um exportador local H.264 recebe um arquivo SDR desprotegido, processa frames no Core Image e grava um MP4. A intervenção reutiliza IOSurfaces de saída em um pool limitado. O braço original aloca cada saída separadamente. | Implementação local, qualificação física pendente. A API Core Video informa alocações diretas, leases, IDs observados e pressão do pool. |
 | B | A WhateverXe-Enhanced possui o caminho nativo do SurfacePitch e a decisão de instalação. O Companion pode observar um recibo versionado em integração com o proprietário. | Experimental. O recibo precisa de pareamento com build, Graphics, ambiente e sessão de mídia. |
 | C | Uma segunda kext exigiria um ponto de extensão demonstrado e um contrato de ciclo de vida com os dois drivers proprietários. | Bloqueado pelos contratos disponíveis. O PKG instala o consumidor e as ferramentas do Companion. |
 

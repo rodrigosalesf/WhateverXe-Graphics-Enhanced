@@ -4,7 +4,7 @@ Estados consultados na API do GitHub em 2026-12-09. Relatos são evidência da c
 
 | Issue | Estado e achado | Aplicabilidade |
 | --- | --- | --- |
-| [#293](https://github.com/b00t0x/WhateverXe/issues/293) | Aberta, atualização em 09/12. Alder Lake-P 4626, Sequoia, Graphics 0.4.6; WAIT_ON_SCANLINE, RCS e watchdog após deadlock de término. | Teste de estabilidade/teardown no painel interno. Exige confirmação de progresso e proprietário da espera antes de qualquer recuperação. |
+| [#293](https://github.com/b00t0x/WhateverXe/issues/293) | Aberta, atualização em 09/12. Alder Lake-P 4626, Sequoia, Graphics 0.4.6. Registra WAIT_ON_SCANLINE, RCS e watchdog após deadlock de término. | Teste de estabilidade/teardown no painel interno. Exige confirmação de progresso e proprietário da espera antes de qualquer recuperação. |
 | [#290](https://github.com/b00t0x/WhateverXe/issues/290) | Aberta, atualização em 06/12. Alder Lake-H 46A6, Tahoe, eDP, fullscreen com AppleGVA ou perda de scanout. | Reproduzir eDP no 46A3 em um cliente real de playback. |
 | [#245](https://github.com/b00t0x/WhateverXe/issues/245) | Aberta, atualização em 01/12. Tiger Lake 9A49, flicker quando uma superfície cobre eDP. | Verificar composição e caminho fullscreen separadamente. |
 | [#48](https://github.com/b00t0x/WhateverXe/issues/48) | Aberta, atualização em 07/12. Tiger Lake-H, FairPlay e firmware. | Interoperabilidade DRM documentada, independente do pipeline de mídia livre. |
