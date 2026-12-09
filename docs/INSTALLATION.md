@@ -8,7 +8,9 @@ O build local padrão aplica assinatura ad hoc ao aplicativo e gera PKGs sem ass
 
 O instalador valida plataforma, volume, integridade do arquivo do app e identidade do bundle. Ele registra as versões de Graphics vistas nos recibos. O perfil Experimental aplica o preflight da pilha ao iniciar cada sonda de GPU. Abra `/Applications/WhateverXe Graphics Enhanced.app` para inventário, diagnósticos e exportação de relatórios. Sondas Metal e VideoToolbox exigem selecionar Experimental a cada abertura.
 
+Na reinstalação da mesma build, o instalador confere o hash do arquivo, a assinatura do app instalado e o manifesto selado antes de dispensar a extração. Em uma atualização, o manifesto do bundle extraído também deve corresponder ao manifesto do PKG.
+
 [Recuperação](RECOVERY.md) · [Compatibilidade](COMPATIBILITY.md)
 
 
-Não instale esta build esperando melhorias globais. O fluxo ainda não contém uma intervenção sistêmica nova; a publicação está suspensa até qualificação.
+O PKG inclui a [caracterização de cor via ColorSync](DISPLAY-COLOR.md) como candidata opt-in. O instalador não altera as preferências de cor. Restaure o perfil original antes de remover o utilitário, ou use Ajustes do Sistema depois da desinstalação.

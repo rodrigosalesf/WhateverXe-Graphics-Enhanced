@@ -1,6 +1,7 @@
 # Sourced by the generated Installer and recovery entry points.
 APP_ID=io.github.rodrigosalesf.WhateverXeGraphicsEnhanced
 APP_NAME='WhateverXe Graphics Enhanced.app'
+APP_MANIFEST=Contents/Resources/installation-manifest.txt
 
 fatal() {
     printf 'WhateverXe Graphics Enhanced: %s\n' "$*" >&2
@@ -77,12 +78,13 @@ finish_commit() {
         valid_app "$saved" || fatal 'backup anterior inválido'
         if [[ -e "$previous" || -L "$previous" ]]; then
             valid_app "$previous" || fatal 'backup histórico inválido'
+            [[ ! -e "$retired" && ! -L "$retired" ]] || fatal 'já existe um backup histórico em retirada'
             /bin/mv "$previous" "$retired"
         fi
         /bin/mv "$saved" "$previous"
     fi
-    /bin/rm -f "$journal"
     remove_inactive "$retired"
+    /bin/rm -f "$journal"
     log_event 'instalação concluída'
 }
 
@@ -98,11 +100,11 @@ rollback_pending() {
         upgrade)
             if [[ -e "$saved" || -L "$saved" ]]; then
                 valid_app "$saved" || fatal 'backup anterior inválido'
-                # Keep the original until the rollback itself is committed.
-                remove_inactive "$app"
+                # Stage the original before disturbing the active bundle.
                 /bin/rm -rf -- "$restore_stage"
                 /usr/bin/ditto "$saved" "$restore_stage"
                 valid_app "$restore_stage" || fatal 'restauração não verificada'
+                remove_inactive "$app"
                 /bin/mv "$restore_stage" "$app"
             else
                 valid_app "$app" || fatal 'aplicativo anterior indisponível'
@@ -136,34 +138,49 @@ replace_app() {
     finish_commit "$phase"
 }
 
+stage_archive() (
+    local archive=$1 manifest=$2 stage
+    stage=$(/usr/bin/mktemp -d "$state/extract.XXXXXXXX")
+    trap '/bin/rm -rf -- "$stage"' EXIT
+    trap 'exit 1' HUP INT TERM
+    /usr/bin/ditto -x -k "$archive" "$stage"
+    local bundle="$stage/$APP_NAME"
+    valid_app "$bundle" || fatal 'assinatura ou identidade do aplicativo inválida'
+    /usr/bin/cmp -s "$bundle/$APP_MANIFEST" "$manifest" || fatal 'manifesto do aplicativo não corresponde ao pacote'
+    /usr/sbin/chown -R root:wheel "$bundle"
+    /bin/mv "$bundle" "$incoming"
+)
+
+clear_extraction_stages() {
+    local directory
+    for directory in "$state"/extract.*; do
+        if [[ -d "$directory" && ! -L "$directory" ]]; then
+            /bin/rm -rf -- "$directory"
+        fi
+    done
+}
+
 install_app() {
-    local archive=$1 expected_file=$2 current_hash expected_hash
+    local archive=$1 expected_file=$2 manifest=$3 current_hash expected_hash phase=first
     [[ ! -e "$journal" && ! -L "$journal" ]] || fatal 'a instalação anterior está pendente. Consulte RECOVERY.md.'
     [[ ! -e "$saved" && ! -L "$saved" ]] || fatal 'backup pendente. Consulte RECOVERY.md.'
     remove_inactive "$retired"
     remove_inactive "$incoming"
+    clear_extraction_stages
     current_hash=$(/usr/bin/shasum -a 256 "$archive")
     IFS= read -r expected_hash < "$expected_file"
     [[ "${current_hash%% *}" == "$expected_hash" ]] || fatal 'integridade do arquivo do aplicativo não confirmada'
-
-    local stage phase=first
-    stage=$(/usr/bin/mktemp -d "$state/extract.XXXXXXXX")
-    /usr/bin/ditto -x -k "$archive" "$stage"
-    valid_app "$stage/$APP_NAME" || fatal 'assinatura ou identidade do aplicativo inválida'
-    /usr/sbin/chown -R root:wheel "$stage/$APP_NAME"
-    /bin/mv "$stage/$APP_NAME" "$incoming"
-    /bin/rmdir "$stage"
+    [[ -s "$manifest" ]] || fatal 'manifesto do pacote ausente'
 
     if [[ -e "$app" || -L "$app" ]]; then
         valid_app "$app" || fatal 'já existe um aplicativo diferente ou inválido no destino'
-        if /usr/bin/cmp -s "$app/Contents/Resources/installation-manifest.txt" \
-                           "$incoming/Contents/Resources/installation-manifest.txt"; then
-            remove_inactive "$incoming"
+        if /usr/bin/cmp -s "$app/$APP_MANIFEST" "$manifest"; then
             log_event 'versão idêntica já instalada'
             return
         fi
         phase=upgrade
     fi
+    stage_archive "$archive" "$manifest"
     replace_app "$phase"
 }
 
@@ -178,10 +195,6 @@ uninstall_app() {
         remove_inactive "$candidate"
     done
     /bin/rm -rf -- "$restore_stage"
-    for directory in "$state"/extract.*; do
-        if [[ -d "$directory" && ! -L "$directory" ]]; then
-            /bin/rm -rf -- "$directory"
-        fi
-    done
+    clear_extraction_stages
     log_event 'aplicativo e cópias removidos'
 }

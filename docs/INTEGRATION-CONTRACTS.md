@@ -1,12 +1,8 @@
 # Contratos de integração ativa
 
-## Exportação local v1
+## Perfil de monitor pelo ColorSync
 
-O componente `GraphicsEnhanced.ActiveMedia` opera sob demanda no executor `wxge-probe` com as permissões do usuário. `export-video` recebe a política `original` ou `pooled` e o backend Core Image `metal` ou `software`. `compare-video` executa ambos os braços na ordem escolhida e grava dois MP4 em uma pasta nova.
-
-O pool fornece buffers com IOSurface a uma sessão de exportação. O AVAssetWriter e o Core Video conservam a propriedade dos buffers encaminhados enquanto precisarem deles. A leitura e a submissão são sequenciais, o pool tem limiar de 16, cada espera vence em 10 segundos e são aceitos até 18.000 frames. O executor encerra depois de 120 segundos em uma exportação ou 240 segundos em um par. Cada arquivo completo é publicado atomicamente no mesmo volume. Um erro do segundo braço deixa o arquivo completo do primeiro disponível.
-
-O JSON v1 inclui política solicitada, estado efetivamente aplicado, escopo, componente, renderizador, frames, contadores e diagnóstico da pilha. O relatório distingue falha da exportação e divergência na comparação. O checksum de pixels da comparação cobre apenas as linhas úteis BGRA antes do encode. O diagnóstico de identidade inclui a versão carregada pelo identificador compartilhado e, quando disponível, a revisão que o próprio Enhanced declara na propriedade v1. [Core Video pools](https://developer.apple.com/documentation/corevideo/cvpixelbufferpool) · [AVAssetWriterInputPixelBufferAdaptor](https://developer.apple.com/documentation/avfoundation/avassetwriterinputpixelbufferadaptor)
+O candidato usa a identidade da tela e as APIs públicas de associação de perfil do ColorSync. Veja [o contrato de ativação e restauração](DISPLAY-COLOR.md).
 
 ## Integração com o dono de SurfacePitch
 

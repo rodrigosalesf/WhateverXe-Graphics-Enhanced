@@ -19,7 +19,17 @@ O manifesto SwiftPM inicialmente falhou ao usar a constante `.v15` com PackageDe
 
 A primeira execução macOS encontrou uma colisão de nomes entre fontes Swift no filesystem do runner. A segunda encontrou o limite de inferência de uma expressão de relatório VideoToolbox. A execução seguinte passou pela etapa nativa após as duas correções. [Execução no macOS Intel](https://github.com/rodrigosalesf/WhateverXe-Graphics-Enhanced/actions/runs/48356223384)
 
-## Fase 2
+## Lote 1 — perfil de cor
+
+- Linux x86_64 com GCC. A suíte ICC aceitou o fixture RGB matricial e rejeitou LUT de vídeo, contagem e offsets inválidos, classe e espaço de cor incompatíveis, tags ausentes ou duplicadas e truncamento. A mesma suíte passou com ASan/UBSan. As regressões de compatibilidade, escopo do produto e transações passaram.
+- O workflow verifica compilação nativa no Sequoia, validação de ICC no utilitário empacotado no Tahoe e rejeição de alteração executada como root. A atribuição ao painel CMN15F5, a reversão no dispositivo e a precisão de cor exigem qualificação física.
+
+## Regressões do instalador
+
+- O harness exercita falhas de extração, manifesto divergente e hash inválido. Também verifica que a mesma build evita nova extração, que uma falha na preparação do rollback preserva o app ativo e que uma falha na finalização preserva o diário.
+- O smoke no Tahoe Intel coteja o manifesto interno do PKG com o do app assinado e verifica o caminho de reinstalação idêntica. A CI mede o comportamento do instalador. A execução da pilha gráfica no Acer continua pendente.
+
+## Fase 2 (histórico)
 
 - O commit com o XCTest diferencial falhou no runner macOS Intel pela ausência de `ActiveMedia`. O commit que implementou o motor passou no mesmo workflow, com dois MP4 decodificáveis, 60 frames em cada arm, timestamps de 30 Hz, hashes iguais antes da compressão, reutilização no pool e preservação do destino existente. [Teste inicial](https://github.com/rodrigosalesf/WhateverXe-Graphics-Enhanced/actions/runs/48364495083) · [Primeira execução funcional](https://github.com/rodrigosalesf/WhateverXe-Graphics-Enhanced/actions/runs/48364830784)
 - O workflow de empacotamento reproduz o A/B em ambas as ordens com o executor do ZIP assinado ad hoc. A execução de `65012cf` passou nas duas ordens e no smoke de instalação, reinstalação e remoção. [Execução com A/B empacotado](https://github.com/rodrigosalesf/WhateverXe-Graphics-Enhanced/actions/runs/48365579743) · [Workflow Preview macOS](https://github.com/rodrigosalesf/WhateverXe-Graphics-Enhanced/actions/workflows/preview.yml)
