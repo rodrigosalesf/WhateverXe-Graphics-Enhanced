@@ -27,8 +27,8 @@ final class ActiveMediaTests: XCTestCase {
         XCTAssertEqual(a.explicitAllocations, 60)
         XCTAssertEqual(b.explicitAllocations, 0)
         XCTAssertGreaterThan(b.reusedLeases, 0)
-        XCTAssertLessThanOrEqual(b.distinctSurfaces, 16)
-        XCTAssertLessThan(b.distinctSurfaces, a.frames)
+        XCTAssertLessThanOrEqual(try XCTUnwrap(b.distinctSurfaces), 16)
+        XCTAssertLessThan(try XCTUnwrap(b.distinctSurfaces), a.frames)
         for output in [original, pooled] {
             let asset = AVURLAsset(url: output)
             let tracks = try await asset.loadTracks(withMediaType: .video)
