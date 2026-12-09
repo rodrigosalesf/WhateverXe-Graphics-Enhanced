@@ -9,3 +9,5 @@ O build local padrão aplica assinatura ad hoc ao aplicativo e gera PKGs sem ass
 O instalador valida plataforma, volume, integridade do arquivo do app e identidade do bundle. Ele registra as versões de Graphics vistas nos recibos. O perfil Experimental aplica o preflight da pilha ao iniciar cada sonda de GPU. Abra `/Applications/WhateverXe Graphics Enhanced.app` para inventário, diagnósticos e exportação. Sondas Metal e VideoToolbox exigem selecionar Experimental a cada abertura.
 
 [Recuperação](RECOVERY.md) · [Compatibilidade](COMPATIBILITY.md)
+
+Em **Exportação de vídeo**, selecione um clip SDR local, escolha o renderizador e salve em nome novo. Selecione Experimental e habilite a reutilização para usar o pool. **Executar A/B** produz dois MP4 e oferece exportação do relatório JSON. O app e o executor já incluem o motor. A proposta para o código aberto do driver exige build e instalação independentes. [Intervenções](ACTIVE-FEATURES.md) · [Contratos](INTEGRATION-CONTRACTS.md)

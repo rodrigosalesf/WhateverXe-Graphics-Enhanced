@@ -82,7 +82,7 @@ cp "$dist/WhateverXe-Graphics-Enhanced-app.zip" "$work/install/App.zip"
 shasum -a 256 "$work/install/App.zip" | awk '{ print $1 }' > "$work/install/App.sha256"
 build_product "WhateverXe-Graphics-Enhanced-$version.pkg" install
 build_product 'WhateverXe-Graphics-Enhanced-Uninstaller.pkg' uninstall
-cp docs/{RELEASE-NOTES,COMPATIBILITY,INSTALLATION,RECOVERY,KNOWN-ISSUES,TEST-REPORT,PERFORMANCE-REPORT,ENGINEERING-QUALITY,RESEARCH-INDEX,FEASIBILITY}.md "$dist/"
+cp docs/{RELEASE-NOTES,COMPATIBILITY,INSTALLATION,RECOVERY,KNOWN-ISSUES,TEST-REPORT,PERFORMANCE-REPORT,ENGINEERING-QUALITY,RESEARCH-INDEX,FEASIBILITY,ACTIVE-FEATURES,INTEGRATION-CONTRACTS}.md "$dist/"
 python3 tools/sbom.py "$dist"
 (
     cd "$dist"
