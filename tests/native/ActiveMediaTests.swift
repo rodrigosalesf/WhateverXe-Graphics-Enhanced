@@ -13,6 +13,9 @@ final class ActiveMediaTests: XCTestCase {
         let original = root.appendingPathComponent("original.mp4")
         let pooled = root.appendingPathComponent("pooled.mp4")
         try await makeClip(source)
+        if let fixture = ProcessInfo.processInfo.environment["WXGE_MEDIA_FIXTURE"] {
+            try FileManager.default.copyItem(at: source, to: URL(fileURLWithPath: fixture))
+        }
 
         let a = try await ActiveMedia.export(source: source, destination: original,
                                              mode: .original, renderer: .software)
@@ -50,13 +53,37 @@ final class ActiveMediaTests: XCTestCase {
             XCTAssertEqual(reader.status, .completed)
         }
 
+        let saved = try Data(contentsOf: pooled)
         do {
             _ = try await ActiveMedia.export(source: source, destination: pooled,
                                              mode: .original, renderer: .software)
             XCTFail("Existing exports must be preserved")
         } catch {
-            XCTAssertEqual(try Data(contentsOf: pooled).isEmpty, false)
+            XCTAssertEqual(try Data(contentsOf: pooled), saved)
         }
+    }
+
+    func testNoOutputIsPublishedForUnreadableVideo() async throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: false)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let clip = root.appendingPathComponent("broken.mp4")
+        let output = root.appendingPathComponent("output.mp4")
+        try Data([0, 1, 2]).write(to: clip)
+        do {
+            _ = try await ActiveMedia.export(source: clip, destination: output, mode: .pooled, renderer: .software)
+            XCTFail("Invalid input should fail before publication")
+        } catch {
+            XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: root.path), ["broken.mp4"])
+        }
+    }
+
+    func testProfileMapsToConservativeDefaults() {
+        for profile in [ActiveProfile.original, .conservative, .enhanced] {
+            XCTAssertEqual(profile.mediaMode(experimentalPool: true), .original)
+        }
+        XCTAssertEqual(ActiveProfile.experimental.mediaMode(experimentalPool: false), .original)
+        XCTAssertEqual(ActiveProfile.experimental.mediaMode(experimentalPool: true), .pooled)
     }
 
     private func makeClip(_ url: URL) async throws {

@@ -34,13 +34,44 @@ jobs:
           xcodebuild -version
           xcrun --sdk macosx --show-sdk-version
           tests/unit/report.sh
-          xcrun swift test --arch x86_64
+          WXGE_MEDIA_FIXTURE="$RUNNER_TEMP/wxge-fixture.mp4" xcrun swift test --arch x86_64
       - name: Build and verify packages
         env:
           WXGE_INSTALL_SMOKE: '1'
         run: |
           scripts/assemble-release.sh
           tests/packaging/macos.sh
+      - name: Compare both arms in the packaged worker
+        run: |
+          test -f "$RUNNER_TEMP/wxge-fixture.mp4"
+          evidence="$RUNNER_TEMP/wxge-active-evidence"
+          mkdir "$evidence"
+          ditto -x -k dist/WhateverXe-Graphics-Enhanced-app.zip "$RUNNER_TEMP/wxge-packaged"
+          worker="$RUNNER_TEMP/wxge-packaged/WhateverXe Graphics Enhanced.app/Contents/MacOS/wxge-probe"
+          for order in ab ba; do
+            tests/hardware/capture.sh "$order" "$worker" "$RUNNER_TEMP/wxge-fixture.mp4" "$evidence/$order" software
+          done
+          python3 - "$evidence" <<'PYTHON'
+          import json
+          from pathlib import Path
+          import sys
+
+          for order in ("ab", "ba"):
+              folder = Path(sys.argv[1]) / order
+              evidence = json.loads((folder / "capture.json").read_text())
+              assert evidence["sourceUnchanged"]
+              a, b = sorted((arm["result"] for arm in evidence["attempts"]), key=lambda arm: arm["mode"])
+              assert (a["state"], b["state"]) == ("inactive", "active")
+              assert a["frames"] == b["frames"] == a["explicitAllocations"] == 60
+              assert a["renderedSHA256"] == b["renderedSHA256"]
+              assert b["explicitAllocations"] == 0 and b["reusedLeases"] > 0
+              assert all((folder / "videos" / f"{mode}.mp4").stat().st_size > 0 for mode in ("original", "pooled"))
+          PYTHON
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: active-media-differential-intel
+          path: ${{ runner.temp }}/wxge-active-evidence/
+          if-no-files-found: error
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: WhateverXe-Graphics-Enhanced-preview-intel

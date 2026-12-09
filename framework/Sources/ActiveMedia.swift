@@ -2,6 +2,7 @@ import AVFoundation
 import CoreImage
 import CoreVideo
 import CryptoKit
+import Darwin
 import Foundation
 import IOSurface
 import Metal
@@ -58,6 +59,7 @@ public enum ActiveMedia {
         public let renderedSHA256: String?
         public let elapsedSeconds: Double
         public let throughputFPS: Double
+        public let processCPUSeconds: Double
         public let serviceTime: Timing
         public let thermalBefore: Int
         public let thermalAfter: Int
@@ -97,6 +99,7 @@ public enum ActiveMedia {
 
         let clock = ContinuousClock()
         let start = clock.now
+        let cpuStart = clock_gettime_nsec_np(CLOCK_PROCESS_CPUTIME_ID)
         let thermalBefore = ProcessInfo.processInfo.thermalState.rawValue
         let asset = AVURLAsset(url: source)
         if try await asset.load(.hasProtectedContent) { throw Failure.protectedMedia }
@@ -258,6 +261,7 @@ public enum ActiveMedia {
                         poolBackpressureRetries: retries,
                         renderedSHA256: verifyPixels ? hash.finalize().map { String(format: "%02x", $0) }.joined() : nil,
                         elapsedSeconds: elapsed, throughputFPS: Double(timestamps.count) / elapsed,
+                        processCPUSeconds: Double(clock_gettime_nsec_np(CLOCK_PROCESS_CPUTIME_ID) - cpuStart) / 1e9,
                         serviceTime: Timing(timestamps), thermalBefore: thermalBefore,
                         thermalAfter: ProcessInfo.processInfo.thermalState.rawValue)
     }
