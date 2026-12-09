@@ -3,13 +3,13 @@
 | Ferramenta | Escopo e estado |
 | --- | --- |
 | GCC, Clang 17, ASan, UBSan, Clang Static Analyzer | Executados localmente no núcleo C++ |
-| ShellCheck, Actionlint | Executados localmente nos scripts e workflows |
-| Swift 6.2.4 no Linux | Parsing de fontes. O SDK Apple e os frameworks nativos exigem o job macOS |
+| ShellCheck, Actionlint, Ruff | Executados localmente nos scripts e workflows |
+| Swift 6.2.4 no Linux | Parsing, manifesto SwiftPM e teste executável de exportação. O SDK Apple e os frameworks nativos exigem o job macOS |
 | XCTest, xcodebuild, pkgbuild, productbuild, pkgutil, codesign | Workflows ou build script configurados, aguardando macOS |
 | Clang-Tidy e Cppcheck | Configurados no workflow de qualidade |
 | GitHub CodeQL e OpenSSF Scorecard CI | Jobs configurados para repositório público |
 | PVS-Studio | Job manual configurado para runner autorizado com licença própria. Execução pendente |
-| SonarQube Cloud, DeepSource, Qodana, SwiftLint, Ruff, CodSpeed, GCovr, Codecov, TSan, libFuzzer, OSV, Trivy, Gitleaks, CodeRabbit | Sem execução registrada para esta versão |
+| SonarQube Cloud, DeepSource, Qodana, SwiftLint, CodSpeed, GCovr, Codecov, TSan, libFuzzer, OSV, Trivy, Gitleaks, CodeRabbit | Sem execução registrada para esta versão |
 | Dependabot e SPDX | Configuração de atualização das Actions e gerador de SBOM dos artefatos |
 | Instruments, Metal System Trace, GPU Capture, powermetrics | Reservados à qualificação no ambiente físico |
 

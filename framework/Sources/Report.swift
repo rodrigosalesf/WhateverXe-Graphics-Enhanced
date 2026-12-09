@@ -43,17 +43,22 @@ public struct Report: Codable, Sendable {
     }
 
     public func data(_ format: Format) throws -> Data {
+        let metadata = [Reading("Relatório", "Schema", String(schema)),
+                        Reading("Relatório", "Sonda", workload.rawValue),
+                        Reading("Relatório", "Captura (UTC)", ISO8601DateFormatter().string(from: capturedAt)),
+                        Reading("Relatório", "Pré-requisitos de GPU", String(activeAllowed)),
+                        Reading("Relatório", "Falha", String(failed))]
         switch format {
         case .json:
             let encoder = JSONEncoder()
             encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
             return try encoder.encode(self)
         case .csv:
-            let rows = [["area", "name", "value"]] + readings.map { [$0.area, $0.name, $0.value] }
+            let rows = [["area", "name", "value"]] + (metadata + readings).map { [$0.area, $0.name, $0.value] }
             let lines = rows.map { $0.map(Self.csvCell).joined(separator: ",") }
             return Data((lines.joined(separator: "\r\n") + "\r\n").utf8)
         case .txt:
-            let lines = readings.map { "\($0.area) / \($0.name) = \($0.value)" }
+            let lines = (metadata + readings).map { "\($0.area) / \($0.name) = \($0.value)" }
             return Data((lines.joined(separator: "\n") + "\n").utf8)
         }
     }

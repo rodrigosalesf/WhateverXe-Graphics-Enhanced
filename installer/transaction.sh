@@ -150,6 +150,7 @@ install_app() {
     stage=$(/usr/bin/mktemp -d "$state/extract.XXXXXXXX")
     /usr/bin/ditto -x -k "$archive" "$stage"
     valid_app "$stage/$APP_NAME" || fatal 'assinatura ou identidade do aplicativo inválida'
+    /usr/sbin/chown -R root:wheel "$stage/$APP_NAME"
     /bin/mv "$stage/$APP_NAME" "$incoming"
     /bin/rmdir "$stage"
 

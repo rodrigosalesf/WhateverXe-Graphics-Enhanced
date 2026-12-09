@@ -86,7 +86,7 @@ cp docs/{RELEASE-NOTES,COMPATIBILITY,INSTALLATION,RECOVERY,KNOWN-ISSUES,TEST-REP
 python3 tools/sbom.py "$dist"
 (
     cd "$dist"
-    shasum -a 256 -- ./*.pkg ./*.zip ./wxge-recovery.sh ./SBOM.json > SHA256SUMS.txt
+    shasum -a 256 -- ./*.pkg ./*.zip ./*.md ./wxge-recovery.sh ./SBOM.json > SHA256SUMS.txt
     shasum -a 256 -c SHA256SUMS.txt
 )
 
