@@ -77,9 +77,19 @@ jobs:
           name: WhateverXe-Graphics-Enhanced-preview-intel
           path: dist/
           if-no-files-found: error
+  sequoia:
+    runs-on: macos-15-intel
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Check native export on Sequoia
+        run: |
+          sw_vers
+          xcodebuild -version
+          xcrun swift test --arch x86_64
   release:
     if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v1.0.0-preview')
-    needs: [host, macos]
+    needs: [host, macos, sequoia]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
