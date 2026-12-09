@@ -15,3 +15,5 @@
 | Instruments, Metal System Trace, GPU Capture, powermetrics | Reservados à qualificação no ambiente físico |
 
 Execução anterior no Enhanced pode registrar sucesso para outros escopos. CI762 executou TSan e Clang-Tidy/Cppcheck no upstream, com PVS-Studio e Scorecard pulados. O relato DeepSource C/C++ do PR #80 menciona ocorrências fora do diff. Os resultados do Enhanced não são gates aprovados do Companion. [CI762 Engineering Quality](https://github.com/rodrigosalesf/WhateverXe-Enhanced/actions/runs/48327683077) · [PR #80](https://github.com/rodrigosalesf/WhateverXe-Enhanced/pull/80)
+
+A execução remota de qualidade para `48834e2` concluiu Clang-Tidy, Cppcheck, ShellCheck, Scorecard e CodeQL para Actions, Python e o núcleo C/C++. A análise PVS-Studio permaneceu pulada. O Scorecard foi executado em modo local no checkout da branch. [Execução de Engineering quality](https://github.com/rodrigosalesf/WhateverXe-Graphics-Enhanced/actions/runs/48355528307)

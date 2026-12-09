@@ -267,12 +267,17 @@ public enum Diagnostics {
                         Reading("Vídeo", "Dimensões", "\(width) × \(height)"),
                         Reading("Vídeo", "Hardware obrigatório", String(!options.allowFallback)),
                         Reading("Vídeo", "Fonte IOSurface gerada", String(result.sourceCreated))]
-        return (readings + mediaStage("Encode", result.encode) + mediaStage("Decode", result.decode),
-                result.encode.outputFrames == 3 && result.decode.validatedFrames == 3 &&
-                [result.encode, result.decode].allSatisfy {
-                    $0.createStatus == 0 && $0.submitStatus == 0 && $0.drainStatus == 0 &&
-                        $0.callbackStatus == 0 && (options.allowFallback || ($0.hardwarePropertyStatus == 0 && $0.hardwareUsed))
-                })
+        let encoded = mediaStage("Encode", result.encode)
+        let decoded = mediaStage("Decode", result.decode)
+        let stages = [result.encode, result.decode]
+        let stagesSucceeded = stages.allSatisfy { stage in
+            let apiSucceeded = stage.createStatus == 0 && stage.submitStatus == 0 &&
+                stage.drainStatus == 0 && stage.callbackStatus == 0
+            let usedHardware = stage.hardwarePropertyStatus == 0 && stage.hardwareUsed
+            return apiSucceeded && (options.allowFallback || usedHardware)
+        }
+        let roundtripVerified = result.encode.outputFrames == 3 && result.decode.validatedFrames == 3
+        return (readings + encoded + decoded, stagesSucceeded && roundtripVerified)
     }
 
     private static func mediaStage(_ name: String, _ value: WXMediaStage) -> [Reading] {

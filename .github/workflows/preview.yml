@@ -3,6 +3,7 @@ on:
   pull_request:
   push:
     branches: ['develop/**', main]
+    tags: ['v1.0.0-preview']
   workflow_dispatch:
 permissions:
   contents: read
@@ -40,3 +41,26 @@ jobs:
           name: WhateverXe-Graphics-Enhanced-preview-intel
           path: dist/
           if-no-files-found: error
+  release:
+    if: github.event_name == 'push' && github.ref == 'refs/tags/v1.0.0-preview'
+    needs: [host, macos]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5.0.0
+        with:
+          name: WhateverXe-Graphics-Enhanced-preview-intel
+          path: dist
+      - name: Verify files and publish the Preview
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd dist
+          sha256sum -c SHA256SUMS.txt
+          gh release create "$GITHUB_REF_NAME" \
+            --repo "$GITHUB_REPOSITORY" --verify-tag --prerelease \
+            --title 'WhateverXe Graphics Enhanced 1.0.0 Preview' \
+            --notes-file RELEASE-NOTES.md \
+            ./*.pkg ./*.zip ./wxge-recovery.sh ./SHA256SUMS.txt ./SBOM.json ./*.md
