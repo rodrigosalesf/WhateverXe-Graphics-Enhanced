@@ -1,0 +1,4 @@
+module WXCore {
+    header "WXCore.h"
+    export *
+}
