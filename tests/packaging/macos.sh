@@ -20,6 +20,14 @@ if [[ ${WXGE_INSTALL_SMOKE:-0} == 1 ]]; then
     [[ ! -e "$app" ]]
     sudo /usr/sbin/installer -dumplog -pkg "$pkg" -target /
     codesign --verify --deep --strict "$app"
+    (
+        revision=$(git rev-parse HEAD)
+        cd "$app"
+        manifest=Contents/Resources/installation-manifest.txt
+        [[ $(sed -n '3p' "$manifest") == "$revision" ]]
+        grep -Ex 'Main executable before bundle signing SHA-256 [a-f0-9]{64}' "$manifest"
+        tail -n +5 "$manifest" | shasum -a 256 -c -
+    )
     [[ $(xcrun lipo -archs "$app/Contents/MacOS/wxge-display") == x86_64 ]]
     tests/display/run.sh "$app/Contents/MacOS/wxge-display"
     if root_output=$(sudo "$app/Contents/MacOS/wxge-display" apply test.icc 2>&1); then

@@ -37,7 +37,11 @@ codesign --force --options runtime --sign "$app_identity" --identifier "$id.disp
     printf 'Bundle %s\nVersion %s\n' "$id" "$version"
     git rev-parse HEAD
     cd "$app"
-    shasum -a 256 Contents/Info.plist Contents/MacOS/WhateverXeGraphicsEnhanced Contents/MacOS/wxge-probe Contents/MacOS/wxge-display
+    # The bundle signature seals this manifest through the main executable.
+    # Use the pre-signing executable digest as a build identifier for reinstalls.
+    printf 'Main executable before bundle signing SHA-256 %s\n' \
+        "$(shasum -a 256 Contents/MacOS/WhateverXeGraphicsEnhanced | awk '{print $1}')"
+    shasum -a 256 Contents/Info.plist Contents/MacOS/wxge-probe Contents/MacOS/wxge-display
 ) > "$app/Contents/Resources/installation-manifest.txt"
 codesign --force --options runtime --sign "$app_identity" "$app"
 codesign --verify --deep --strict "$app"
